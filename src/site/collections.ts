@@ -1,0 +1,213 @@
+import type { Collection, Localized, Media } from '@/core/content/types';
+
+/** What this shop keeps in the admin. The core reads these definitions and builds the screens. */
+
+const he = (v?: Localized) => v?.he || v?.en || '';
+const nis = (n: unknown) => '₪' + Number(n || 0).toLocaleString('en-US');
+
+export const ORDER_STATUS = [
+  { value: 'pending', label: 'חדשה' },
+  { value: 'in_progress', label: 'בטיפול' },
+  { value: 'completed', label: 'הושלמה' },
+  { value: 'cancelled', label: 'בוטלה' },
+];
+
+export const collections: Collection[] = [
+  {
+    key: 'artworks',
+    label: 'ציורים',
+    singular: 'ציור',
+    description: 'כאן מוסיפים ציור חדש, מעדכנים מחיר, מסמנים שנמכר ומחליפים תמונות וסרטונים.',
+    searchPlaceholder: 'חיפוש ציור לפי שם, למשל: עץ החיים',
+    emptyText: 'עדיין אין ציורים. הוסיפו את הראשון.',
+    sortable: true,
+    newestFirst: true,
+    defaults: { originalAvailable: true, printsAvailable: false, featured: false, hidden: true, media: [], year: new Date().getFullYear() },
+    fields: [
+      { name: 'media', label: 'תמונות וסרטונים', type: 'medialist', help: 'הראשונה היא זו שמופיעה בגלריה. אפשר להעלות תמונות וסרטונים (mp4, webm, mov).', group: 'מדיה' },
+      { name: 'title', label: 'שם הציור', type: 'ltext', required: true, group: 'פרטי הציור' },
+      { name: 'description', label: 'תיאור הציור', type: 'ltextarea', group: 'פרטי הציור' },
+      { name: 'category', label: 'קטגוריה', type: 'ref', ref: 'categories', group: 'פרטי הציור' },
+      { name: 'dimensions', label: 'מידות בס״מ', type: 'text', placeholder: '100×120', group: 'פרטי הציור' },
+      { name: 'year', label: 'שנה', type: 'number', group: 'פרטי הציור' },
+      { name: 'slug', label: 'כתובת העמוד (באנגלית)', type: 'text', placeholder: 'tree-of-life', help: 'מופיעה בכתובת האתר. אותיות באנגלית ומקפים בלבד. אם תשאירו ריק, תיווצר לבד.', group: 'פרטי הציור' },
+      { name: 'price', label: 'מחיר מלא בשקלים', type: 'number', required: true, group: 'מחיר ומלאי' },
+      { name: 'salePrice', label: 'מחיר מבצע', type: 'number', help: 'להשאיר ריק אם אין מבצע.', group: 'מחיר ומלאי' },
+      { name: 'originalAvailable', label: 'המקור זמין למכירה', type: 'boolean', help: 'כבו כשהציור נמכר.', group: 'מחיר ומלאי' },
+      { name: 'printsAvailable', label: 'אפשר להזמין הדפסים', type: 'boolean', group: 'מחיר ומלאי' },
+      { name: 'featured', label: 'להציג בעמוד הבית', type: 'boolean', group: 'תצוגה באתר' },
+      { name: 'hidden', label: 'להסתיר מהאתר', type: 'boolean', group: 'תצוגה באתר' },
+    ],
+    title: (d) => he(d.title) || 'ציור בלי שם',
+    subtitle: (d, refs) => {
+      const cat = d.category ? he(refs('categories', d.category)?.name as Localized) : '';
+      const price = d.salePrice ? `${nis(d.salePrice)} במקום ${nis(d.price)}` : nis(d.price);
+      return [d.dimensions && `${d.dimensions} ס״מ`, cat, price, `${(d.media ?? []).length} קבצי מדיה`].filter(Boolean).join(' · ');
+    },
+    thumb: (d) => (d.media as Media[] | undefined)?.[0],
+    badges: (d) => [
+      d.originalAvailable ? { text: 'זמין', tone: 'green' as const } : { text: 'נמכר', tone: 'red' as const },
+      ...(d.salePrice ? [{ text: 'מבצע', tone: 'gold' as const }] : []),
+      ...(d.hidden ? [{ text: 'מוסתר', tone: 'gray' as const }] : []),
+    ],
+    quick: ['originalAvailable', 'featured', 'hidden'],
+  },
+  {
+    key: 'orders',
+    label: 'הזמנות',
+    singular: 'הזמנה',
+    description: 'כל הזמנה שלקוח שולח מהסל מופיעה כאן. משנים את המצב כדי לעקוב אחרי הטיפול.',
+    searchPlaceholder: 'חיפוש לפי שם לקוח או טלפון',
+    emptyText: 'עדיין אין הזמנות. כשלקוח ישלח הזמנה מהסל באתר, היא תופיע כאן.',
+    noCreate: true,
+    quickSelect: 'status',
+    fields: [
+      { name: 'status', label: 'מצב ההזמנה', type: 'select', options: ORDER_STATUS },
+      { name: 'customerName', label: 'שם הלקוח', type: 'text' },
+      { name: 'customerPhone', label: 'טלפון', type: 'text' },
+      { name: 'note', label: 'הערת הלקוח', type: 'textarea' },
+      { name: 'summary', label: 'מה הוזמן', type: 'textarea', help: 'נוצר אוטומטית בזמן ההזמנה.' },
+      { name: 'total', label: 'סכום בשקלים', type: 'number' },
+    ],
+    title: (d) => `הזמנה ${d.number ?? ''} · ${d.customerName || 'לקוח'}`,
+    subtitle: (d) => [d.customerPhone, d.summary, nis(d.total)].filter(Boolean).join(' · '),
+    badges: (d) => {
+      const s = ORDER_STATUS.find((o) => o.value === d.status);
+      const tone = d.status === 'completed' ? 'green' : d.status === 'cancelled' ? 'gray' : d.status === 'in_progress' ? 'gold' : 'blue';
+      return [{ text: s?.label ?? 'חדשה', tone }];
+    },
+    csv: [
+      { label: 'מספר', value: (d) => String(d.number ?? '') },
+      { label: 'תאריך', value: (_d, at) => new Date(at).toLocaleString('he-IL') },
+      { label: 'לקוח', value: (d) => d.customerName ?? '' },
+      { label: 'טלפון', value: (d) => d.customerPhone ?? '' },
+      { label: 'פריטים', value: (d) => d.summary ?? '' },
+      { label: 'סכום', value: (d) => String(d.total ?? '') },
+      { label: 'מצב', value: (d) => ORDER_STATUS.find((o) => o.value === d.status)?.label ?? '' },
+      { label: 'הערה', value: (d) => d.note ?? '' },
+    ],
+  },
+  {
+    key: 'categories',
+    label: 'קטגוריות',
+    singular: 'קטגוריה',
+    description: 'הקטגוריות שלפיהן מסננים את הגלריה.',
+    emptyText: 'עדיין אין קטגוריות. הוסיפו את הראשונה.',
+    sortable: true,
+    fields: [{ name: 'name', label: 'שם הקטגוריה', type: 'ltext', required: true }],
+    title: (d) => he(d.name),
+    subtitle: (d) => d.name?.en ?? '',
+  },
+  {
+    key: 'hero',
+    label: 'תמונות פתיח',
+    singular: 'תמונת פתיח',
+    description: 'התמונות והסרטונים שמתחלפים בראש עמוד הבית. לחצו על התמונה כדי לבחור איזה חלק שלה יישאר במרכז.',
+    emptyText: 'עדיין אין תמונות פתיח. הוסיפו את הראשונה.',
+    sortable: true,
+    defaults: { hidden: false, focalX: 50, focalY: 50 },
+    fields: [
+      { name: 'media', label: 'תמונה או סרטון', type: 'focal', required: true },
+      { name: 'hidden', label: 'להסתיר מהאתר', type: 'boolean' },
+    ],
+    title: (d) => (d.media?.type === 'video' ? 'סרטון פתיח' : 'תמונת פתיח'),
+    subtitle: (d) => `מיקוד: ${Math.round(d.focalX ?? 50)}% / ${Math.round(d.focalY ?? 50)}%`,
+    thumb: (d) => d.media,
+    badges: (d) => (d.hidden ? [{ text: 'מוסתר', tone: 'gray' as const }] : []),
+    quick: ['hidden'],
+  },
+  {
+    key: 'lifestyle',
+    label: 'בבתים שלכם',
+    singular: 'תמונה',
+    description: 'תמונות של ציורים תלויים בבתים של לקוחות. מופיעות בעמוד הבית.',
+    emptyText: 'עדיין אין תמונות. הוסיפו את הראשונה.',
+    sortable: true,
+    fields: [
+      { name: 'image', label: 'תמונה', type: 'media', accept: 'image', required: true },
+      { name: 'caption', label: 'כיתוב מתחת לתמונה', type: 'ltext' },
+    ],
+    title: (d) => he(d.caption) || 'תמונה בלי כיתוב',
+    thumb: (d) => d.image,
+  },
+  {
+    key: 'reviews',
+    label: 'ביקורות',
+    singular: 'ביקורת',
+    description: 'מה שלקוחות כתבו. רק ביקורות פעילות מופיעות בעמוד הבית.',
+    emptyText: 'עדיין אין ביקורות. הוסיפו את הראשונה.',
+    sortable: true,
+    defaults: { rating: 5, active: true },
+    fields: [
+      { name: 'name', label: 'שם הלקוח', type: 'text', required: true },
+      { name: 'text', label: 'מה הלקוח כתב', type: 'ltextarea', required: true },
+      { name: 'rating', label: 'דירוג', type: 'select', options: [5, 4, 3, 2, 1].map((n) => ({ value: String(n), label: `${n} כוכבים` })) },
+      { name: 'photo', label: 'תמונה מהלקוח', type: 'media', accept: 'image' },
+      { name: 'active', label: 'להציג באתר', type: 'boolean' },
+    ],
+    title: (d) => d.name ?? '',
+    subtitle: (d) => he(d.text),
+    thumb: (d) => d.photo,
+    badges: (d) => [{ text: `${d.rating ?? 5} כוכבים`, tone: 'gold' as const }, ...(d.active ? [] : [{ text: 'לא פעילה', tone: 'gray' as const }])],
+    quick: ['active'],
+  },
+  {
+    key: 'faq',
+    label: 'שאלות נפוצות',
+    singular: 'שאלה',
+    description: 'השאלות והתשובות שמופיעות בעמוד "שאלות נפוצות".',
+    searchPlaceholder: 'חיפוש בשאלות',
+    emptyText: 'עדיין אין שאלות. הוסיפו את הראשונה.',
+    sortable: true,
+    fields: [
+      { name: 'question', label: 'השאלה', type: 'ltext', required: true },
+      { name: 'answer', label: 'התשובה', type: 'ltextarea', required: true },
+    ],
+    title: (d) => he(d.question),
+    subtitle: (d) => he(d.answer),
+  },
+  {
+    key: 'subscribers',
+    label: 'ניוזלטר',
+    singular: 'נרשם',
+    description: 'מי שנרשם לקבל עדכונים על ציורים חדשים.',
+    searchPlaceholder: 'חיפוש לפי כתובת מייל',
+    emptyText: 'עדיין אין נרשמים. הטופס נמצא בתחתית כל עמוד באתר.',
+    noCreate: true,
+    fields: [{ name: 'email', label: 'כתובת מייל', type: 'text' }],
+    title: (d) => d.email ?? '',
+    csv: [
+      { label: 'מייל', value: (d) => d.email ?? '' },
+      { label: 'נרשם בתאריך', value: (_d, at) => new Date(at).toLocaleDateString('he-IL') },
+    ],
+  },
+  {
+    key: 'settings',
+    label: 'טקסטים והגדרות',
+    singular: 'הגדרות',
+    description: 'הכיתובים שמופיעים באתר, התמונות של עמוד "הסיפור שלי" ופרטי יצירת הקשר.',
+    emptyText: '',
+    singleton: true,
+    fields: [
+      { name: 'siteName', label: 'השם שמופיע בראש האתר', type: 'ltext', group: 'עמוד הבית' },
+      { name: 'heroSubtitle', label: 'שורת הסיסמה', type: 'ltext', group: 'עמוד הבית' },
+      { name: 'lead', label: 'המשפט מתחת לשם', type: 'ltextarea', group: 'עמוד הבית' },
+      { name: 'aboutTeaser', label: 'פסקת "מי אני" בעמוד הבית', type: 'ltextarea', group: 'עמוד הבית' },
+      { name: 'commissionTitle', label: 'כותרת החלק "ציור בהזמנה"', type: 'ltext', group: 'עמוד הבית' },
+      { name: 'commissionText', label: 'טקסט החלק "ציור בהזמנה"', type: 'ltextarea', group: 'עמוד הבית' },
+      { name: 'bio', label: 'הטקסט המלא', type: 'ltextarea', group: 'עמוד "הסיפור שלי"' },
+      { name: 'storyMain', label: 'תמונה ראשית', type: 'media', accept: 'image', group: 'עמוד "הסיפור שלי"' },
+      { name: 'storyImage2', label: 'תמונה מהסטודיו 1', type: 'media', accept: 'image', group: 'עמוד "הסיפור שלי"' },
+      { name: 'storyImage3', label: 'תמונה מהסטודיו 2', type: 'media', accept: 'image', group: 'עמוד "הסיפור שלי"' },
+      { name: 'commissionPageTitle', label: 'כותרת העמוד', type: 'ltext', group: 'עמוד "ציור בהזמנה"' },
+      { name: 'commissionMedia', label: 'תמונה או סרטון', type: 'media', group: 'עמוד "ציור בהזמנה"' },
+      { name: 'whatsapp', label: 'מספר וואטסאפ', type: 'text', placeholder: '972526564096', help: 'בפורמט בינלאומי, בלי פלוס ובלי אפס בהתחלה.', group: 'יצירת קשר ואספקה' },
+      { name: 'instagram', label: 'קישור לאינסטגרם', type: 'text', group: 'יצירת קשר ואספקה' },
+      { name: 'facebook', label: 'קישור לפייסבוק', type: 'text', group: 'יצירת קשר ואספקה' },
+      { name: 'delivery', label: 'משלוח ואיסוף', type: 'ltextarea', help: 'מופיע בעמוד של כל ציור.', group: 'יצירת קשר ואספקה' },
+    ],
+    title: () => 'טקסטים והגדרות',
+  },
+];
+
+export const collection = (key: string) => collections.find((c) => c.key === key);

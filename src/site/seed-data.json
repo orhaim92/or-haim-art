@@ -1,0 +1,774 @@
+{
+  "categories": [
+    {
+      "slug": "animals",
+      "name": {
+        "he": "בעלי חיים",
+        "en": "Animals"
+      }
+    },
+    {
+      "slug": "portrait",
+      "name": {
+        "he": "דיוקן",
+        "en": "Portrait"
+      }
+    },
+    {
+      "slug": "landscapes",
+      "name": {
+        "he": "נוף",
+        "en": "Landscapes"
+      }
+    },
+    {
+      "slug": "abstract",
+      "name": {
+        "he": "אבסטרקט",
+        "en": "Abstract"
+      }
+    },
+    {
+      "slug": "flowers",
+      "name": {
+        "he": "פרחים",
+        "en": "Flowers"
+      }
+    },
+    {
+      "slug": "other",
+      "name": {
+        "he": "אחר",
+        "en": "Other"
+      }
+    }
+  ],
+  "artworks": [
+    {
+      "slug": "tree",
+      "title": {
+        "he": "עץ החיים",
+        "en": "Tree of Life"
+      },
+      "description": {
+        "he": "עץ קדום ומפואר מצויר על רקע שחור כהה, כשגזעו וענפיו צבועים בספקטרום מלא של צבעים: סגול, כחול, ירוק, כתום וורוד, עם ניצוצות צבע מתפרצים. ציור רוחני ומרגש עם עומק סמלי רב, שמתאים לכל בית.",
+        "en": "An ancient, magnificent tree painted against a deep black background, its trunk and branches rendered in a full spectrum of color: purple, blue, green, orange and pink, with bursting paint splashes throughout. A spiritual and moving painting of deep symbolic richness, perfect for any home."
+      },
+      "category": "landscapes",
+      "dimensions": "100×120",
+      "year": 2024,
+      "price": 6890,
+      "salePrice": null,
+      "originalAvailable": true,
+      "printsAvailable": false,
+      "featured": true,
+      "hidden": false,
+      "media": [
+        {
+          "url": "/art/tree-1.jpg",
+          "type": "image"
+        },
+        {
+          "url": "/art/tree-2.jpg",
+          "type": "image"
+        }
+      ]
+    },
+    {
+      "slug": "crown",
+      "title": {
+        "he": "כתר הצבעים",
+        "en": "Crown of Colors"
+      },
+      "description": {
+        "he": "ראש אייל אצילי עם קרניים מרשימות על רקע זהוב־חמאה, כשמהקרניים מטפטפות טיפות צבע צבעוניות בשילוב עלי זהב. שילוב מקסים של אלגנטיות ופראות, מיוחד ובלתי נשכח.",
+        "en": "A noble stag's head with impressive antlers against a warm golden-butter background, with colorful paint drips cascading down from the antlers like liquid pigment. A charming blend of elegance and wildness, unique and unforgettable."
+      },
+      "category": "animals",
+      "dimensions": "120×100",
+      "year": 2026,
+      "price": 6890,
+      "salePrice": 4350,
+      "originalAvailable": true,
+      "printsAvailable": false,
+      "featured": false,
+      "hidden": false,
+      "media": [
+        {
+          "url": "/art/crown-1.jpg",
+          "type": "image"
+        },
+        {
+          "url": "/art/crown-2.jpg",
+          "type": "image"
+        }
+      ]
+    },
+    {
+      "slug": "souls",
+      "title": {
+        "he": "שתי נשמות, לב אחד",
+        "en": "Two Souls, One Heart"
+      },
+      "description": {
+        "he": "פרצוף אריה מסיבי הממלא את כל הבד: מחצית בשחור־לבן מדויק ומחצית בצבעים עזים ומתפרצים. ציור קונספטואלי עוצמתי על דואליות, בין הסמוי לגלוי, בין הפראות למשמעת.",
+        "en": "A massive lion's face filling the entire canvas: one half in precise black-and-white, the other half in vibrant, explosive color. A powerful conceptual painting about duality, between the hidden and the revealed, between wildness and discipline."
+      },
+      "category": "animals",
+      "dimensions": "50×50",
+      "year": 2024,
+      "price": 2380,
+      "salePrice": null,
+      "originalAvailable": false,
+      "printsAvailable": false,
+      "featured": false,
+      "hidden": false,
+      "media": [
+        {
+          "url": "/art/souls-1.jpg",
+          "type": "image"
+        },
+        {
+          "url": "/art/video/souls.mp4",
+          "type": "video"
+        }
+      ]
+    },
+    {
+      "slug": "journey",
+      "title": {
+        "he": "מסע הנשמה",
+        "en": "Journey of the Soul"
+      },
+      "description": {
+        "he": "נוף פנורמי קסום שבו שתי עונות מתמזגות זו בזו: ירוק של קיץ מצד אחד ושדה זהוב עם עצי סתיו מהצד השני, ודמויות קטנות עומדות במרכז ליד המים. יצירה רגשית ופיוטית שמזמינה להתבוננות עמוקה.",
+        "en": "An enchanting panoramic landscape where two seasons merge: lush summer green on one side and a golden autumn field on the other, with small figures standing at the center near water. An emotional, poetic work that invites deep reflection."
+      },
+      "category": "landscapes",
+      "dimensions": "100×80",
+      "year": 2022,
+      "price": 3830,
+      "salePrice": null,
+      "originalAvailable": true,
+      "printsAvailable": false,
+      "featured": false,
+      "hidden": false,
+      "media": [
+        {
+          "url": "/art/journey-1.jpg",
+          "type": "image"
+        },
+        {
+          "url": "/art/journey-2.jpg",
+          "type": "image"
+        }
+      ]
+    },
+    {
+      "slug": "seasons",
+      "title": {
+        "he": "בין שתי עונות",
+        "en": "Between Two Seasons"
+      },
+      "description": {
+        "he": "עץ בודד ומרשים שצמרתו מחולקת בין צהוב־זהב לסגול־אדום, על רקע נוף אבסטרקטי של שמיים ואדמה בצבעים עזים. ציור שמקרין שלווה, שינוי וחוסן. מושלם לסלון או לחדר שינה.",
+        "en": "A lone, magnificent tree whose canopy is split between golden-yellow and purple-red, set against an abstract landscape of vivid sky and earth tones. A painting that radiates peace, change and resilience. Perfect for a living room or bedroom."
+      },
+      "category": "landscapes",
+      "dimensions": "120×100",
+      "year": 2021,
+      "price": 3800,
+      "salePrice": null,
+      "originalAvailable": false,
+      "printsAvailable": false,
+      "featured": false,
+      "hidden": false,
+      "media": [
+        {
+          "url": "/art/seasons-1.jpg",
+          "type": "image"
+        },
+        {
+          "url": "/art/seasons-2.jpg",
+          "type": "image"
+        }
+      ]
+    },
+    {
+      "slug": "breaking",
+      "title": {
+        "he": "שובר שורות",
+        "en": "Breaking Bad"
+      },
+      "description": {
+        "he": "דיוקן כפול בסגנון פופ־ארט של שתי דמויות אייקוניות מהסדרה \"שובר שורות\": אחד בחליפה שחורה ומגבעת, השני בחליפה תכלת בוהקת, עומדים זה מול זה. ציור שיוצר שיחה, שמתאים במיוחד למרחבים מודרניים ולאוהבי תרבות הפופ.",
+        "en": "A double portrait in pop-art style of two iconic characters from the TV series \"Breaking Bad\": one in a black suit and hat, the other in a vivid light-blue suit, face to face. A conversation-starting piece, ideal for modern spaces and pop culture enthusiasts."
+      },
+      "category": "portrait",
+      "dimensions": "100×120",
+      "year": 2026,
+      "price": 5000,
+      "salePrice": null,
+      "originalAvailable": false,
+      "printsAvailable": false,
+      "featured": false,
+      "hidden": false,
+      "media": [
+        {
+          "url": "/art/breaking-1.jpg",
+          "type": "image"
+        }
+      ]
+    },
+    {
+      "slug": "rock",
+      "title": {
+        "he": "רוק־סטאר",
+        "en": "Rock Star"
+      },
+      "description": {
+        "he": "ציור שובה לב בסגנון פופ־ארט הומוריסטי: אריה לבוש חליפה ירוקה מנגן על גיטרה חשמלית אדומה, כשניצוצות צבע מתפרצים מהכלי. יצירה שמחה, אנרגטית ומלאת אישיות שמביאה חיוך לכל מרחב.",
+        "en": "A charming pop-art painting: a lion dressed in a green suit plays a red electric guitar as splashes of color burst from the instrument. A joyful, energetic and personality-filled work that brings a smile to any space."
+      },
+      "category": "animals",
+      "dimensions": "40×80",
+      "year": 2026,
+      "price": 4500,
+      "salePrice": 1430,
+      "originalAvailable": true,
+      "printsAvailable": false,
+      "featured": false,
+      "hidden": false,
+      "media": [
+        {
+          "url": "/art/rock-1.jpg",
+          "type": "image"
+        },
+        {
+          "url": "/art/rock-2.jpg",
+          "type": "image"
+        }
+      ]
+    },
+    {
+      "slug": "rav",
+      "title": {
+        "he": "הרב עובדיה יוסף",
+        "en": "Harav Ovadia Yosef"
+      },
+      "description": {
+        "he": "דיוקן מרשים של הרב עובדיה יוסף זצוק\"ל בגלימה שחורה עם רקמות זהב מפוארות, על רקע מתפרץ של זהב, כסף ואדום. הציור משלב בין הדרת כבוד לאנרגיה אמנותית, ויוצר יצירה רוחנית ועוצמתית ששובה את העין.",
+        "en": "An impressive portrait of Rabbi Ovadia Yosef in a black robe with magnificent gold embroidery, against a background exploding with gold, silver and red. The painting combines majestic dignity with artistic energy, creating a powerful spiritual work that commands attention."
+      },
+      "category": "portrait",
+      "dimensions": "100×120",
+      "year": 2026,
+      "price": 9000,
+      "salePrice": 6430,
+      "originalAvailable": true,
+      "printsAvailable": false,
+      "featured": true,
+      "hidden": false,
+      "media": [
+        {
+          "url": "/art/rav-1.jpg",
+          "type": "image"
+        }
+      ]
+    },
+    {
+      "slug": "elephant",
+      "title": {
+        "he": "הפיל הזהוב",
+        "en": "The Golden Elephant"
+      },
+      "description": {
+        "he": "פיל אדיר מביט ישירות מהבד בגווני אפור עמוקים, עם חטים לבנים ונגיעות זהב בוהקות שזורות ברקע. שילוב הזהב והאפור מעניק לציור אלגנטיות מלכותית ותחושת כוח שקט.",
+        "en": "A majestic elephant gazes directly from the canvas in deep shades of gray, with white tusks and shimmering gold brushstrokes woven through the background. The gold-and-gray combination gives the painting a regal elegance and a sense of quiet power."
+      },
+      "category": "animals",
+      "dimensions": "50×80",
+      "year": 2023,
+      "price": 4000,
+      "salePrice": 2490,
+      "originalAvailable": true,
+      "printsAvailable": false,
+      "featured": false,
+      "hidden": false,
+      "media": [
+        {
+          "url": "/art/elephant-1.jpg",
+          "type": "image"
+        }
+      ]
+    },
+    {
+      "slug": "gallop",
+      "title": {
+        "he": "דהירה",
+        "en": "Galloping"
+      },
+      "description": {
+        "he": "שני סוסים זה לצד זה עם רעמות זהובות מתנפנפות ברוח, צבועים בשכבות עשירות של ירוק, חום, אדום וסגול בסגנון אקספרסיוניסטי נועז. הציור מקרין אנרגיה, חירות וחיבור עמוק בין שתי נשמות.",
+        "en": "Two horses side by side with golden manes flowing in the wind, painted in rich layers of green, brown, red and purple in a bold expressionist style. The painting radiates energy, freedom and a deep connection between two souls."
+      },
+      "category": "animals",
+      "dimensions": "80×60",
+      "year": 2025,
+      "price": 6000,
+      "salePrice": 4500,
+      "originalAvailable": true,
+      "printsAvailable": false,
+      "featured": false,
+      "hidden": false,
+      "media": [
+        {
+          "url": "/art/gallop-1.jpg",
+          "type": "image"
+        },
+        {
+          "url": "/art/video/gallop.mp4",
+          "type": "video"
+        }
+      ]
+    },
+    {
+      "slug": "lion",
+      "title": {
+        "he": "פיצוץ צבעים",
+        "en": "Color Explosion"
+      },
+      "description": {
+        "he": "פרצוף אריה בסגנון פופ־ארט נועז, כשהרעמה שלו מתפרצת לכל הכיוונים בצבעי הקשת: אדום, כחול, ירוק, סגול וצהוב. המבט הכחול והקר של האריה יוצר ניגוד מרתק מול הצבעוניות הסוערת שסביבו.",
+        "en": "A bold pop-art lion portrait with a mane bursting in every direction in full rainbow hues: red, blue, green, purple and yellow. The lion's cool blue gaze creates a captivating contrast against the vibrant explosion of color."
+      },
+      "category": "animals",
+      "dimensions": "80×100",
+      "year": 2024,
+      "price": 5000,
+      "salePrice": 3800,
+      "originalAvailable": true,
+      "printsAvailable": false,
+      "featured": true,
+      "hidden": false,
+      "media": [
+        {
+          "url": "/art/lion-1.jpg",
+          "type": "image"
+        }
+      ]
+    },
+    {
+      "slug": "parrot",
+      "title": {
+        "he": "תוכי הג׳ונגל",
+        "en": "Jungle Parrot"
+      },
+      "description": {
+        "he": "תוכי מקאו עשיר ומפואר בכחול, אדום, ירוק וכתום על רקע אפור עדין. הנוצות מצוירות בטקסטורה עבה ובמרקם פיזי, עם כתמי צבע אקספרסיביים שמעניקים לציור תנועה וחיות.",
+        "en": "A rich and magnificent macaw in blue, red, green and orange against a soft gray background. The feathers are painted with thick texture and physical relief, with expressive paint splatters that give the piece movement and vitality."
+      },
+      "category": "animals",
+      "dimensions": "100×120",
+      "year": 2024,
+      "price": 5000,
+      "salePrice": 4399,
+      "originalAvailable": true,
+      "printsAvailable": false,
+      "featured": false,
+      "hidden": false,
+      "media": [
+        {
+          "url": "/art/parrot-1.jpg",
+          "type": "image"
+        },
+        {
+          "url": "/art/parrot-2.jpg",
+          "type": "image"
+        }
+      ]
+    },
+    {
+      "slug": "royal",
+      "title": {
+        "he": "משפחת המלוכה",
+        "en": "Royal Family"
+      },
+      "description": {
+        "he": "ציור מרשים של משפחת אריות: זכר, נקבה וארבעה גורים, בפלטת גוונים עדינה של לבן, חום ואפור עם הדגשות בצבעי חמרה. כל דמות מביטה ישירות אל הצופה בעיניים בצבע אחר, ויוצרת תחושה של קשר משפחתי עמוק ועוצמה שקטה.",
+        "en": "A striking painting of a lion family, a male, a female and four cubs, rendered in a soft palette of white, brown and gray with warm ochre accents. Each figure gazes directly at the viewer with uniquely colored eyes, evoking deep family bonds and quiet strength."
+      },
+      "category": "animals",
+      "dimensions": "160×120",
+      "year": 2026,
+      "price": 10500,
+      "salePrice": null,
+      "originalAvailable": true,
+      "printsAvailable": false,
+      "featured": true,
+      "hidden": false,
+      "media": [
+        {
+          "url": "/art/royal-1.jpg",
+          "type": "image"
+        },
+        {
+          "url": "/art/royal-2.jpg",
+          "type": "image"
+        }
+      ]
+    },
+    {
+      "slug": "four",
+      "title": {
+        "he": "ארבע עונות, לב אחד",
+        "en": "Four Seasons, One Heart"
+      },
+      "description": {
+        "he": "ארבעה עצים ססגוניים, ורוד, זהוב, כחול וירוק, עומדים זה לצד זה ומשתקפים בשלווה בנהר שלמטה, כשעליהם נושרים ברוח. ציור קסום ומחייך, מלא אופטימיות וחן, שמתאים במיוחד לחדר ילדים, למסדרון או לכל פינה שצריכה קצת אור.",
+        "en": "Four colorful trees, pink, golden, blue and green, stand side by side and peacefully reflect in the river below, as leaves drift in the breeze. A magical and cheerful painting, full of optimism and charm, ideal for a children's room, a hallway or any corner that needs a touch of light."
+      },
+      "category": "landscapes",
+      "dimensions": "50×50",
+      "year": 2021,
+      "price": 3200,
+      "salePrice": 1430,
+      "originalAvailable": true,
+      "printsAvailable": false,
+      "featured": false,
+      "hidden": false,
+      "media": [
+        {
+          "url": "/art/four-1.jpg",
+          "type": "image"
+        },
+        {
+          "url": "/art/four-2.jpg",
+          "type": "image"
+        }
+      ]
+    },
+    {
+      "slug": "city",
+      "title": {
+        "he": "השתקפות העיר",
+        "en": "City Reflection"
+      },
+      "description": {
+        "he": "זוג ציורים אבסטרקטיים משלימים המציגים קו רקיע עירוני מדומיין המשתקף על פני המים. שכבות של אפור, ירוק־מנטה, תכלת ונגיעות זהב בוהק יוצרות עושר ויזואלי שקט ואלגנטי. הזוג מתאים במיוחד לסלון מעוצב או לסביבת עבודה יוקרתית.",
+        "en": "A pair of complementary abstract paintings depicting an imaginary cityscape reflected on still water. Layers of gray, mint green, soft blue and brilliant gold accents create a quiet, elegant visual richness. The pair is perfect for a designed living room or an upscale workspace."
+      },
+      "category": "abstract",
+      "dimensions": "80×120",
+      "year": 2021,
+      "price": 9000,
+      "salePrice": 6500,
+      "originalAvailable": true,
+      "printsAvailable": false,
+      "featured": false,
+      "hidden": false,
+      "media": [
+        {
+          "url": "/art/city-1.jpg",
+          "type": "image"
+        },
+        {
+          "url": "/art/city-2.jpg",
+          "type": "image"
+        },
+        {
+          "url": "/art/city-3.jpg",
+          "type": "image"
+        }
+      ]
+    }
+  ],
+  "hero": [
+    {
+      "media": {
+        "url": "/art/hero-studio.jpg",
+        "type": "image"
+      },
+      "focalX": 50,
+      "focalY": 42,
+      "hidden": false
+    },
+    {
+      "media": {
+        "url": "/art/me-2.jpg",
+        "type": "image"
+      },
+      "focalX": 50,
+      "focalY": 40,
+      "hidden": false
+    },
+    {
+      "media": {
+        "url": "/art/me-3.jpg",
+        "type": "image"
+      },
+      "focalX": 50,
+      "focalY": 30,
+      "hidden": false
+    }
+  ],
+  "lifestyle": [
+    {
+      "image": {
+        "url": "/art/home-1.jpg",
+        "type": "image"
+      },
+      "caption": {
+        "he": "",
+        "en": ""
+      }
+    },
+    {
+      "image": {
+        "url": "/art/home-2.jpg",
+        "type": "image"
+      },
+      "caption": {
+        "he": "",
+        "en": ""
+      }
+    },
+    {
+      "image": {
+        "url": "/art/home-5.jpg",
+        "type": "image"
+      },
+      "caption": {
+        "he": "",
+        "en": ""
+      }
+    },
+    {
+      "image": {
+        "url": "/art/home-6.jpg",
+        "type": "image"
+      },
+      "caption": {
+        "he": "",
+        "en": ""
+      }
+    },
+    {
+      "image": {
+        "url": "/art/home-4.jpg",
+        "type": "image"
+      },
+      "caption": {
+        "he": "",
+        "en": ""
+      }
+    },
+    {
+      "image": {
+        "url": "/art/home-3.jpg",
+        "type": "image"
+      },
+      "caption": {
+        "he": "",
+        "en": ""
+      }
+    }
+  ],
+  "reviews": [
+    {
+      "name": "רויטל אזולאי",
+      "text": {
+        "he": "וואוווו הציור פשוט וואוו, אני מתפעלת כל פעם מחדש שאני רואה אותו.",
+        "en": "Wow, the painting is simply wow. I am amazed every time I look at it."
+      },
+      "rating": "5",
+      "active": true
+    },
+    {
+      "name": "שלי",
+      "text": {
+        "he": "פשוט מושלם, הציור זה בול מה שהיה חסר לי בסלון. אין אחד שנכנס לבית ולא מסתכל עליו.",
+        "en": "Simply perfect, the painting is exactly what I was missing in the living room. No one enters the house without looking at it."
+      },
+      "rating": "5",
+      "photo": {
+        "url": "/art/home-1.jpg",
+        "type": "image"
+      },
+      "active": true
+    }
+  ],
+  "faq": [
+    {
+      "question": {
+        "he": "איך רוכשים ציור באתר?",
+        "en": "How do I buy a painting on the website?"
+      },
+      "answer": {
+        "he": "בוחרים ציור, מוסיפים לסל ושולחים את ההזמנה בוואטסאפ. משם אנחנו סוגרים יחד את התשלום ואת מועד האספקה, בשיחה אישית.",
+        "en": "Choose a painting, add it to your cart and send the order on WhatsApp. We then settle payment and delivery together in a personal chat."
+      }
+    },
+    {
+      "question": {
+        "he": "לאן אתם שולחים?",
+        "en": "Where do you ship?"
+      },
+      "answer": {
+        "he": "כרגע בתוך ישראל בלבד. אם אתם מחוץ לארץ ומעוניינים בציור, כתבו לי ונמצא פתרון.",
+        "en": "We currently ship within Israel only. If you are outside Israel and interested in a painting, write to me and we'll find a solution."
+      }
+    },
+    {
+      "question": {
+        "he": "אפשר לאסוף את הציור לבד?",
+        "en": "Can I pick up the painting myself?"
+      },
+      "answer": {
+        "he": "כן. אפשר לתאם איסוף עצמי ללא עלות מאזור גדרה, רחובות, נס ציונה וראשון לציון.",
+        "en": "Yes. Pickup from the Gedera, Rehovot, Nes Ziona and Rishon LeZion area is available at no charge."
+      }
+    },
+    {
+      "question": {
+        "he": "למה המחירים שונים מציור לציור?",
+        "en": "Why do prices vary between paintings?"
+      },
+      "answer": {
+        "he": "המחיר נקבע לפי גודל הציור, הטכניקה, החומרים וזמן העבודה. ציורים גדולים או כאלה שנעשו בשכבות צבע רבות יקרים יותר.",
+        "en": "The price is set by the size of the painting, the technique, the materials and the time invested. Larger paintings, or ones made in many layers of paint, cost more."
+      }
+    },
+    {
+      "question": {
+        "he": "באילו חומרים אתה עובד?",
+        "en": "What materials do you work with?"
+      },
+      "answer": {
+        "he": "בצבעי אקריליק על קנבס, ולפעמים בשילוב חומרים נוספים כמו עלי זהב. המידות המדויקות מופיעות בעמוד של כל ציור.",
+        "en": "Acrylic paint on canvas, sometimes with added materials such as gold leaf. Exact dimensions appear on each painting's page."
+      }
+    },
+    {
+      "question": {
+        "he": "הציור מגיע ממוסגר?",
+        "en": "Does the painting come framed?"
+      },
+      "answer": {
+        "he": "ברירת המחדל היא ציור על קנבס מתוח, בלי מסגרת, מוכן לתלייה. אם תרצו מסגרת, אפשר לתאם אותה בתוספת תשלום.",
+        "en": "The default is a stretched canvas, unframed and ready to hang. If you'd like a frame, it can be arranged for an additional fee."
+      }
+    },
+    {
+      "question": {
+        "he": "יש תעודת מקוריות?",
+        "en": "Is there a certificate of authenticity?"
+      },
+      "answer": {
+        "he": "כן. כל ציור מקורי מגיע עם תעודת מקוריות חתומה, עם שם היצירה והשנה.",
+        "en": "Yes. Every original painting comes with a signed certificate of authenticity, with the work's title and year."
+      }
+    },
+    {
+      "question": {
+        "he": "אפשר להזמין ציור בהזמנה אישית?",
+        "en": "Can I commission a custom painting?"
+      },
+      "answer": {
+        "he": "בהחלט. בוחרים נושא, סגנון, גודל וצבעים. התהליך כולל שיחת אפיון, סקיצה לאישור, עדכוני תמונה במהלך העבודה ומסירה.",
+        "en": "Absolutely. You choose the subject, style, size and colors. The process includes a first conversation, a sketch for approval, photo updates during the work and delivery."
+      }
+    },
+    {
+      "question": {
+        "he": "כמה זמן לוקח ציור בהזמנה אישית?",
+        "en": "How long does a commissioned painting take?"
+      },
+      "answer": {
+        "he": "בין שבועיים לשמונה שבועות, לפי הגודל, הטכניקה והעומס. את לוח הזמנים המדויק קובעים יחד בתחילת התהליך.",
+        "en": "Between two and eight weeks, depending on size, technique and workload. We set the exact timeline together at the start."
+      }
+    },
+    {
+      "question": {
+        "he": "אפשר לבקש שינויים באמצע העבודה?",
+        "en": "Can I ask for changes during the work?"
+      },
+      "answer": {
+        "he": "כן, יש שתי נקודות עצירה: אישור הסקיצה ואישור שלב הצבע הראשון. שינויים גדולים אחריהן עשויים לעלות תוספת.",
+        "en": "Yes, there are two checkpoints: approving the sketch and approving the first color stage. Major changes after them may cost extra."
+      }
+    },
+    {
+      "question": {
+        "he": "איך יוצרים קשר לשאלות נוספות?",
+        "en": "How can I reach you with more questions?"
+      },
+      "answer": {
+        "he": "בוואטסאפ, בכפתור שמופיע בכל עמוד באתר. אני משתדל לחזור תוך יום או יומיים.",
+        "en": "On WhatsApp, using the button on every page. I aim to reply within a day or two."
+      }
+    }
+  ],
+  "orders": [],
+  "subscribers": [],
+  "settings": [
+    {
+      "siteName": {
+        "he": "אור חיים סבג",
+        "en": "Or Haim Sabag"
+      },
+      "heroSubtitle": {
+        "he": "אמנות עם נשמה",
+        "en": "Art with soul"
+      },
+      "lead": {
+        "he": "ציורי אקריליק מקוריים, אחד מכל ציור. מתכנת ביום, צייר בכל רגע פנוי אחר.",
+        "en": "Original acrylic paintings, one of each. A programmer by day, a painter every other free moment."
+      },
+      "aboutTeaser": {
+        "he": "היי, אני אור, מתכנת ביום־יום וצייר בכל רגע פנוי אחר. מוזמנים לגלות יצירות אקריליק מקוריות, שבהן הלוגיקה מפנה מקום לחופש מוחלט של צבע ורגש.",
+        "en": "Hi, I'm Or, a programmer by day and a painter every other free moment. Welcome to my gallery of original acrylic art, where logic makes way for absolute freedom of color."
+      },
+      "commissionTitle": {
+        "he": "יש לכם ציור בראש? אני אצייר אותו.",
+        "en": "Have a painting in mind? I will paint it."
+      },
+      "commissionText": {
+        "he": "בוחרים נושא, גודל וצבעים, ומקבלים יצירה אחת ויחידה שנעשתה במיוחד בשבילכם. בין שבועיים לשמונה שבועות, עם סקיצה לאישור לפני שמתחילים.",
+        "en": "You choose the subject, size and colors, and receive a one-of-a-kind piece made just for you. Two to eight weeks, with a sketch for your approval before I start."
+      },
+      "bio": {
+        "he": "היי, אני אור, מתכנת ביום וצייר בכל רגע פנוי אחר. הציור הוא המקום שבו הלוגיקה מפנה מקום לחופש מוחלט של צבע, רגש וביטוי עצמי על הקנבס. האמנות בשבילי היא דרך ייחודית לתת ביטוי למה שלא תמיד אפשר להסביר במילים או בלוגיקה.\n\nלצד הקנבס והמקלדת, אני נשוי ואב לארבעה, שהם מקור ההשראה והצבע הגדול ביותר בחיי. אני מזמין אתכם לצלול אל תוך הגלריה שלי, לגלות את העולמות שאני יוצר, ולמצוא את הציור שיכניס אנרגיה, עניין ונשמה לתוך החלל שלכם.",
+        "en": "Hi, I'm Or, a programmer by day and a painter every other free moment. For me, painting is where logic makes way for absolute freedom of color, emotion and self-expression on canvas. Art is my way of expressing what words or pure logic can't always capture.\n\nAlongside the canvas and the keyboard, I'm married and a proud dad of four, who are the greatest source of inspiration and color in my life. I invite you to dive into my gallery, explore the worlds I create, and find the piece that will bring energy, character and soul into your space."
+      },
+      "storyMain": {
+        "url": "/art/me-1.jpg",
+        "type": "image"
+      },
+      "storyImage2": {
+        "url": "/art/me-2.jpg",
+        "type": "image"
+      },
+      "storyImage3": {
+        "url": "/art/me-3.jpg",
+        "type": "image"
+      },
+      "commissionPageTitle": {
+        "he": "ציור שנעשה רק בשבילכם",
+        "en": "A painting made just for you"
+      },
+      "commissionMedia": {
+        "url": "/art/me-3.jpg",
+        "type": "image"
+      },
+      "whatsapp": "972526564096",
+      "instagram": "https://www.instagram.com/or_haim",
+      "facebook": "https://www.facebook.com/orhaim.sabag",
+      "delivery": {
+        "he": "משלוח עד הבית בכל הארץ, או איסוף עצמי ללא עלות מאזור גדרה, רחובות, נס ציונה וראשון לציון.",
+        "en": "Delivery to your door anywhere in Israel, or free pickup from the Gedera, Rehovot, Nes Ziona and Rishon LeZion area."
+      }
+    }
+  ]
+}

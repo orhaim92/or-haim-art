@@ -1,0 +1,104 @@
+import type { Lang } from '@/core/content/types';
+
+/** Fixed interface wording. Everything the owner edits lives in the admin, not here. */
+const he = {
+  nav: { gallery: 'גלריה', commission: 'ציור בהזמנה', about: 'הסיפור שלי', faq: 'שאלות נפוצות' },
+  cart: {
+    button: 'הסל שלי', title: 'הסל שלי', close: 'סגירת הסל', empty: 'הסל ריק. בחרו ציור מהגלריה והוא יחכה לכם כאן.',
+    remove: 'להסיר מהסל', total: 'סה״כ', name: 'שם מלא', phone: 'טלפון', note: 'הערה (לא חובה)',
+    send: 'לשליחת ההזמנה בוואטסאפ', sending: 'שולח…',
+    hint: 'ההזמנה נשלחת אליי בוואטסאפ, ומשם סוגרים יחד תשלום ואספקה.',
+    done: 'ההזמנה נשמרה ונפתחה בוואטסאפ. אם החלון לא נפתח, לחצו כאן.',
+    needName: 'כתבו את השם המלא שלכם.', needPhone: 'כתבו מספר טלפון תקין, למשל 050-1234567.', failed: 'ההזמנה לא נשלחה. נסו שוב, או כתבו לי בוואטסאפ.',
+  },
+  home: {
+    toGallery: 'לגלריה', toCommission: 'להזמין ציור אישי', featuredEyebrow: 'יצירות נבחרות', featuredTitle: 'ציור אחד משנה חדר שלם.',
+    all: (n: number) => `לכל ${n} היצירות`, commissionEyebrow: 'ציור בהזמנה אישית', commissionCta: 'איך זה עובד',
+    homesEyebrow: 'בבתים שלכם', homesTitle: 'ככה זה נראה על הקיר.', homesText: 'תמונות שלקוחות שלחו אחרי שתלו את הציור.',
+    reviewsEyebrow: 'לקוחות מספרים', reviewsTitle: 'מה אומרים מי שכבר תלו.',
+    aboutEyebrow: 'מי אני', aboutTitle: 'מתכנת ביום, צייר בכל רגע אחר.', aboutMore: 'לסיפור המלא',
+  },
+  gallery: { eyebrow: 'גלריה', title: 'כל היצירות', text: 'ציורי אקריליק מקוריים על קנבס. מכל ציור יש אחד בלבד.', all: 'הכול', none: 'אין כרגע ציורים בקטגוריה הזו.' },
+  art: {
+    back: 'חזרה לגלריה', cm: 'ס״מ', medium: 'אקריליק על קנבס · ציור מקורי, יחיד', sold: 'הציור נמכר', sale: 'מבצע', soldFlag: 'נמכר',
+    add: 'הוספה לסל', inCart: 'הציור בסל שלכם', similar: 'להזמין ציור דומה', ask: 'לשאול על הציור בוואטסאפ', prints: 'אפשר להזמין הדפס של הציור. כתבו לי בוואטסאפ.',
+    cert: 'תעודת מקוריות חתומה מצורפת לכל ציור', frame: 'קנבס מתוח, מוכן לתלייה. אפשר להוסיף מסגרת בתיאום', more: 'עוד יצירות', notFound: 'הציור לא נמצא',
+    askText: (t: string) => `שלום אור, יש לי שאלה על הציור "${t}"`,
+  },
+  commission: {
+    eyebrow: 'ציור בהזמנה אישית', lead: 'דיוקן של אדם אהוב, חיה, נוף שיש לו משמעות או משהו שעוד אין לו שם. אתם מביאים את הרעיון, ואני הופך אותו לציור.',
+    steps: [
+      ['שיחת אפיון', 'מספרים לי על הנושא, הגודל, הצבעים והקיר שעליו הציור ייתלה.'],
+      ['סקיצה לאישור', 'אני שולח סקיצה. רק אחרי שאישרתם אני מתחיל לצייר.'],
+      ['עדכונים בדרך', 'תמונות מהעבודה בשלבים, עם אפשרות לבקש שינויים.'],
+      ['הציור אצלכם', 'משלוח עד הבית או איסוף עצמי, עם תעודת מקוריות חתומה.'],
+    ],
+    timeEyebrow: 'כמה זמן וכמה עולה', timeTitle: 'בין שבועיים לשמונה שבועות.',
+    timeText: 'המחיר והזמן תלויים בגודל, בטכניקה ובמורכבות. אחרי שיחה קצרה תקבלו הצעת מחיר מסודרת ולוח זמנים, ורק אז מחליטים.',
+    cta: 'לדבר איתי על ציור אישי', waText: 'שלום אור, אני רוצה להזמין ציור אישי',
+  },
+  about: { eyebrow: 'הסיפור שלי', title: 'מתכנת ביום, צייר בכל רגע אחר' },
+  faq: { eyebrow: 'שאלות נפוצות', title: 'לפני שקונים ציור', more: 'לא מצאתם תשובה? כתבו לי', waText: 'שלום אור, יש לי שאלה' },
+  footer: {
+    tagline: 'ציורי אקריליק מקוריים וציורים בהזמנה אישית.', site: 'באתר', contact: 'יצירת קשר', whatsapp: 'וואטסאפ', instagram: 'אינסטגרם', facebook: 'פייסבוק',
+    newsTitle: 'ציורים חדשים, ישר למייל', newsText: 'מייל קצר כשציור חדש עולה לגלריה. בלי ספאם.', email: 'כתובת המייל שלכם', join: 'הרשמה',
+    joined: 'נרשמתם. תודה!', badEmail: 'כתובת המייל לא נראית תקינה. בדקו אותה ונסו שוב.', joinFailed: 'ההרשמה לא נשמרה. נסו שוב בעוד רגע.',
+  },
+  wa: { float: 'שאלה? כתבו לי בוואטסאפ', hello: 'שלום אור, אשמח לקבל מידע על הציורים שלך' },
+  order: { hello: 'שלום אור, אני רוצה להזמין:', total: 'סה״כ', name: 'שם', phone: 'טלפון', note: 'הערה', number: 'מספר הזמנה' },
+  langSwitch: 'English',
+};
+
+const en: typeof he = {
+  nav: { gallery: 'Gallery', commission: 'Commissions', about: 'My story', faq: 'FAQ' },
+  cart: {
+    button: 'My cart', title: 'My cart', close: 'Close cart', empty: 'Your cart is empty. Pick a painting from the gallery and it will wait for you here.',
+    remove: 'Remove', total: 'Total', name: 'Full name', phone: 'Phone', note: 'Note (optional)',
+    send: 'Send the order on WhatsApp', sending: 'Sending…',
+    hint: 'The order is sent to me on WhatsApp, where we settle payment and delivery together.',
+    done: 'Your order was saved and opened in WhatsApp. If the window did not open, tap here.',
+    needName: 'Please enter your full name.', needPhone: 'Please enter a valid phone number.', failed: 'The order was not sent. Try again, or write to me on WhatsApp.',
+  },
+  home: {
+    toGallery: 'View the gallery', toCommission: 'Commission a painting', featuredEyebrow: 'Selected works', featuredTitle: 'One painting changes a whole room.',
+    all: (n: number) => `All ${n} works`, commissionEyebrow: 'Custom commissions', commissionCta: 'How it works',
+    homesEyebrow: 'In your homes', homesTitle: 'How it looks on the wall.', homesText: 'Photos customers sent after hanging their painting.',
+    reviewsEyebrow: 'Customers say', reviewsTitle: 'From people who already hung one.',
+    aboutEyebrow: 'About me', aboutTitle: 'A programmer by day, a painter every other moment.', aboutMore: 'Read the full story',
+  },
+  gallery: { eyebrow: 'Gallery', title: 'All works', text: 'Original acrylic paintings on canvas. There is only one of each.', all: 'All', none: 'No paintings in this category right now.' },
+  art: {
+    back: 'Back to the gallery', cm: 'cm', medium: 'Acrylic on canvas · original, one of a kind', sold: 'This painting is sold', sale: 'Sale', soldFlag: 'Sold',
+    add: 'Add to cart', inCart: 'In your cart', similar: 'Commission a similar painting', ask: 'Ask about this painting on WhatsApp', prints: 'Prints of this painting can be ordered. Write to me on WhatsApp.',
+    cert: 'A signed certificate of authenticity comes with every painting', frame: 'Stretched canvas, ready to hang. A frame can be added on request', more: 'More works', notFound: 'Painting not found',
+    askText: (t: string) => `Hi Or, I have a question about the painting "${t}"`,
+  },
+  commission: {
+    eyebrow: 'Custom commissions', lead: 'A portrait of someone you love, an animal, a landscape that means something to you, or something that has no name yet. You bring the idea and I turn it into a painting.',
+    steps: [
+      ['First conversation', 'Tell me about the subject, size, colors and the wall it will hang on.'],
+      ['Sketch for approval', 'I send a sketch. I start painting only after you approve it.'],
+      ['Updates along the way', 'Photos of the work in stages, with room to ask for changes.'],
+      ['The painting arrives', 'Delivery to your door or pickup, with a signed certificate of authenticity.'],
+    ],
+    timeEyebrow: 'How long and how much', timeTitle: 'Two to eight weeks.',
+    timeText: 'Price and timing depend on size, technique and complexity. After a short conversation you get a clear quote and timeline, and only then decide.',
+    cta: 'Talk to me about a commission', waText: 'Hi Or, I would like to commission a painting',
+  },
+  about: { eyebrow: 'My story', title: 'A programmer by day, a painter every other moment' },
+  faq: { eyebrow: 'FAQ', title: 'Before you buy a painting', more: "Didn't find an answer? Write to me", waText: 'Hi Or, I have a question' },
+  footer: {
+    tagline: 'Original acrylic paintings and custom commissions.', site: 'Site', contact: 'Contact', whatsapp: 'WhatsApp', instagram: 'Instagram', facebook: 'Facebook',
+    newsTitle: 'New paintings, straight to your inbox', newsText: 'A short email when a new painting joins the gallery. No spam.', email: 'Your email address', join: 'Subscribe',
+    joined: "You're subscribed. Thank you!", badEmail: "That email address doesn't look right. Check it and try again.", joinFailed: 'The subscription was not saved. Try again in a moment.',
+  },
+  wa: { float: 'Questions? Write to me on WhatsApp', hello: 'Hi Or, I would like to hear more about your paintings' },
+  order: { hello: 'Hi Or, I would like to order:', total: 'Total', name: 'Name', phone: 'Phone', note: 'Note', number: 'Order number' },
+  langSwitch: 'עברית',
+};
+
+export const dict = { he, en };
+export type Dict = typeof he;
+export const t = (lang: Lang): Dict => dict[lang];
+export const nis = (n: number) => '₪' + Number(n).toLocaleString('en-US');
+export const waLink = (number: string, text?: string) => `https://wa.me/${number}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
