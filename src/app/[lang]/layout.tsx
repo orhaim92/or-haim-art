@@ -1,5 +1,5 @@
-import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { siWhatsapp } from 'simple-icons';
 import { pick, type Lang } from '@/core/content/types';
 import { CartDrawer, CartProvider } from '@/site/components/Cart';
 import { SiteFooter, SiteHeader } from '@/site/components/server';
@@ -14,12 +14,6 @@ export function generateStaticParams() {
   return [{ lang: 'he' }, { lang: 'en' }];
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { lang } = await params;
-  if (lang !== 'en') return {};
-  return { title: 'Or Haim Sabag · Original acrylic paintings', description: 'Original acrylic paintings by Or Haim Sabag. Gallery, online orders and custom commissions.' };
-}
-
 export default async function SiteLayout({ children, params }: Props) {
   const { lang: raw } = await params;
   if (raw !== 'he' && raw !== 'en') notFound();
@@ -32,18 +26,23 @@ export default async function SiteLayout({ children, params }: Props) {
 
   return (
     <CartProvider catalog={catalog}>
+      <div className="site" lang={lang} dir={lang === 'he' ? 'rtl' : 'ltr'}>
       <SiteHeader lang={lang} settings={settings} />
       <main>{children}</main>
       <SiteFooter lang={lang} settings={settings} />
       <CartDrawer lang={lang} />
-      <a
-        href={waLink(settings.whatsapp, d.wa.hello)}
-        target="_blank"
-        rel="noopener"
-        className="fixed bottom-4 start-4 z-20 inline-flex min-h-[54px] items-center rounded-full bg-[#1fa855] px-5 font-bold text-white shadow-[0_14px_30px_-12px_rgba(0,0,0,.5)]"
-      >
-        {d.wa.float}
+      {/* WhatsApp: the painter's photo with a small WhatsApp badge; the words appear on hover. */}
+      <a href={waLink(settings.whatsapp, d.wa.hello)} target="_blank" rel="noopener" aria-label={d.wa.float} className="oh-wa">
+        <span className="oh-wa__photo">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/wa-avatar.webp" alt="" width={150} height={150} />
+        </span>
+        <span className="oh-wa__badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d={siWhatsapp.path} /></svg>
+        </span>
+        <span className="oh-wa__label" aria-hidden="true">{d.wa.float}</span>
       </a>
+      </div>
     </CartProvider>
   );
 }

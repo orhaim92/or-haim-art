@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* The public shop's own look. The admin keeps the tokens below as they are. */
+@import "../site/site.css";
 
 /* A gallery wall: warm white, deep green, a touch of gold. The paintings supply the colour. */
 @theme {

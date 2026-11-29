@@ -66,3 +66,28 @@ export async function subscribe(emailRaw: string): Promise<'ok' | 'bad' | 'faile
     return 'failed';
   }
 }
+
+export type ReviewResult = 'ok' | 'name' | 'text' | 'rating' | 'preview' | 'failed';
+
+/**
+ * A visitor's review. It is saved switched off: it appears on the site only after the artist
+ * turns it on in the admin, so nothing a stranger writes goes live by itself.
+ * `website` is a hidden field people never see; bots fill it in, and those reviews are dropped.
+ */
+export async function submitReview(input: { name: string; text: string; rating: number; website?: string }): Promise<ReviewResult> {
+  const name = input.name.trim().replace(/\s+/g, ' ').slice(0, 60);
+  const text = input.text.trim().slice(0, 800);
+  const rating = Math.round(Number(input.rating));
+  if (input.website) return 'ok';
+  if (name.length < 2) return 'name';
+  if (text.length < 8) return 'text';
+  if (!(rating >= 1 && rating <= 5)) return 'rating';
+  // Preview mode (no database): say so, rather than a vague failure.
+  if (!hasDb) return 'preview';
+  try {
+    await create('reviews', { name, text: { he: text, en: text }, rating: String(rating), active: false, fromSite: true });
+    return 'ok';
+  } catch {
+    return 'failed';
+  }
+}

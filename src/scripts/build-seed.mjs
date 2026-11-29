@@ -1,5 +1,7 @@
 // One-off: builds src/site/seed-data.json from the static draft (Hebrew) plus the English
 // texts taken from the old Lovable site. Kept for the record; the JSON is the source now.
+// Do not re-run: since 2026-11-29 the images live in Vercel Blob and public/art is gone,
+// so the /art/... addresses this script writes would point at nothing.
 import fs from 'node:fs';
 import vm from 'node:vm';
 

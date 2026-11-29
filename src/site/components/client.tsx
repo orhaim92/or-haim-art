@@ -3,20 +3,24 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { Children, useEffect, useRef, useState } from 'react';
 import type { Lang, Media } from '@/core/content/types';
-import { subscribe } from '../actions';
+import { type ReviewResult, submitReview, subscribe } from '../actions';
 import { t } from '../dict';
 
-/** Switches language and keeps the visitor on the same page. */
+/**
+ * Switches language and keeps the visitor on the same page. A full page load on purpose:
+ * the page's direction (right-to-left or left-to-right) and language are set at the top of the
+ * document, which a client-side navigation would keep from the previous language.
+ */
 export function LangSwitch({ lang }: { lang: Lang }) {
   const path = usePathname() || `/${lang}`;
   const other: Lang = lang === 'he' ? 'en' : 'he';
   const href = path.replace(/^\/(he|en)(?=\/|$)/, `/${other}`);
   return (
-    <Link href={href} className="inline-flex min-h-[46px] items-center px-3 font-semibold text-mute hover:text-ink">
+    <a href={href} hrefLang={other} lang={other} className="inline-flex min-h-[46px] items-center px-3 font-semibold text-mute hover:text-ink">
       {t(lang).langSwitch}
-    </Link>
+    </a>
   );
 }
 
@@ -29,7 +33,7 @@ export function NavLinks({ lang, mobile }: { lang: Lang; mobile?: boolean }) {
       {links.map(([slug, label]) => {
         const on = path.startsWith(`/${lang}/${slug}`) || (slug === 'gallery' && path.startsWith(`/${lang}/art/`));
         return (
-          <Link key={slug} href={`/${lang}/${slug}`} className={`inline-flex min-h-11 flex-none items-center whitespace-nowrap border-b-2 px-4 font-semibold ${on ? 'border-gold' : 'border-transparent hover:border-gold'}`}>
+          <Link key={slug} href={`/${lang}/${slug}`} className={`inline-flex min-h-10 flex-none items-center whitespace-nowrap border-b-2 px-4 font-medium ${on ? 'border-gold' : 'border-transparent hover:border-gold'}`}>
             {label}
           </Link>
         );
@@ -85,7 +89,7 @@ export function MediaGallery({ media, alt }: { media: Media[]; alt: string }) {
           {media.map((m, n) => (
             <button key={m.url} type="button" aria-label={`${alt} ${n + 1}`} aria-pressed={n === i} onClick={() => setI(n)} className={`relative h-[92px] w-[92px] border-2 bg-mat ${n === i ? 'border-gold' : 'border-transparent'}`}>
               {m.type === 'video' ? (
-                <span className="absolute inset-0 grid place-items-center bg-ink text-[26px] text-white">▶</span>
+                <span className="absolute inset-0 grid place-items-center bg-black text-[26px] text-white">▶</span>
               ) : (
                 <Image src={m.url} alt="" fill sizes="92px" className="object-cover" />
               )}
@@ -111,9 +115,175 @@ export function Newsletter({ lang }: { lang: Lang }) {
     <form onSubmit={send} className="grid gap-2.5">
       <div className="flex flex-wrap gap-2.5">
         <input id="news-email" type="email" dir="ltr" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={d.email} aria-label={d.email} className="min-h-[52px] min-w-0 flex-1 basis-[220px] border-[1.5px] border-white/30 bg-transparent px-4 text-white placeholder:text-white/50" />
-        <button className="btn btn-gold min-h-[52px]" disabled={state === 'busy'}>{d.join}</button>
+        <button className="btn btn-white min-h-[52px]" disabled={state === 'busy'}>{d.join}</button>
       </div>
-      {(state === 'bad' || state === 'failed') && <p role="alert" className="text-[15px] text-[#ffb4a3]">{state === 'bad' ? d.badEmail : d.joinFailed}</p>}
+      {(state === 'bad' || state === 'failed') && <p role="alert" className="text-[15px] text-sale">{state === 'bad' ? d.badEmail : d.joinFailed}</p>}
     </form>
+  );
+}
+
+/** A visitor writes a review with 1 to 5 stars. It is saved off; the artist approves it in the admin. */
+export function ReviewForm({ lang }: { lang: Lang }) {
+  const d = t(lang).review;
+  const [rating, setRating] = useState(0);
+  const [hover, setHover] = useState(0);
+  const [name, setName] = useState('');
+  const [text, setText] = useState('');
+  const [website, setWebsite] = useState('');
+  const [state, setState] = useState<'' | 'busy' | ReviewResult>('');
+
+  async function send(e: React.FormEvent) {
+    e.preventDefault();
+    if (!rating) return setState('rating');
+    setState('busy');
+    setState(await submitReview({ name, text, rating, website }));
+  }
+
+  if (state === 'ok') return <p role="status" className="oh-review__done">{d.done}</p>;
+  const error = state === 'name' ? d.needName : state === 'text' ? d.needText : state === 'rating' ? d.needRating : state === 'failed' ? d.failed : state === 'preview' ? d.preview : '';
+  const shown = hover || rating;
+
+  return (
+    <form onSubmit={send} className="oh-review" noValidate>
+      <fieldset className="oh-review__stars" onMouseLeave={() => setHover(0)}>
+        <legend>{d.stars}</legend>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <label key={n} className={n <= shown ? 'is-on' : ''} onMouseEnter={() => setHover(n)}>
+            <input type="radio" name="rating" value={n} checked={rating === n} onChange={() => setRating(n)} aria-label={d.star(n)} />
+            <span aria-hidden="true">★</span>
+          </label>
+        ))}
+      </fieldset>
+      <input className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder={d.name} aria-label={d.name} maxLength={60} autoComplete="name" />
+      <textarea className="field" value={text} onChange={(e) => setText(e.target.value)} placeholder={d.body} aria-label={d.body} maxLength={800} rows={4} />
+      {/* Hidden from people; bots fill it in. */}
+      <input className="oh-review__trap" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} aria-hidden="true" name="website" />
+      {error && <p role="alert" className="text-[15px] text-sale">{error}</p>}
+      <div>
+        <button className="btn" disabled={state === 'busy'}>{state === 'busy' ? d.sending : d.send}</button>
+      </div>
+    </form>
+  );
+}
+
+/**
+ * A carousel: the current slide in the middle, its neighbours peeking out blurred at the sides,
+ * arrows and dots to move, a swipe on a phone. It moves on by itself every few seconds, and waits
+ * while the mouse is over it, while focus is inside, after a swipe, and while it is off screen.
+ * The slides are passed as children, so pages can render them on the server.
+ */
+export function Carousel({ lang, label, className = '', every = 5000, children }: { lang: Lang; label: string; className?: string; every?: number; children: React.ReactNode }) {
+  const slides = Children.toArray(children);
+  const root = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const [at, setAt] = useState(0);
+  const atRef = useRef(0);
+  atRef.current = at;
+  const hold = useRef({ hover: false, focus: false, visible: false, touchUntil: 0, lastMove: 0 });
+  const he = lang === 'he';
+  const many = slides.length > 1;
+
+  // Which slide is in the middle: the one whose centre is closest to the track's centre.
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    let raf = 0;
+    const pick = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      const mid = r.left + r.width / 2;
+      let best = 0, bestD = Infinity;
+      Array.from(el.children).forEach((c, i) => {
+        const b = c.getBoundingClientRect();
+        const d = Math.abs(b.left + b.width / 2 - mid);
+        if (d < bestD) { bestD = d; best = i; }
+      });
+      setAt(best);
+    };
+    const queue = () => { if (!raf) raf = requestAnimationFrame(pick); };
+    pick();
+    el.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    return () => { el.removeEventListener('scroll', queue); window.removeEventListener('resize', queue); if (raf) cancelAnimationFrame(raf); };
+  }, [slides.length]);
+
+  const go = (i: number) => {
+    const el = track.current;
+    const n = slides.length;
+    const target = el?.children[((i % n) + n) % n] as HTMLElement | undefined;
+    if (!el || !target) return;
+    hold.current.lastMove = Date.now();
+    // Scroll the track by the distance between the two centres: right-to-left safe, and the page never moves.
+    const t = target.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    el.scrollBy({ left: t.left + t.width / 2 - (r.left + r.width / 2), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+
+  // Moves on by itself, unless something says to wait.
+  useEffect(() => {
+    if (slides.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    hold.current.lastMove = Date.now();
+    const box = root.current;
+    const seen = new IntersectionObserver(([e]) => { hold.current.visible = e.isIntersecting; }, { threshold: 0.4 });
+    if (box) seen.observe(box);
+    const tick = setInterval(() => {
+      const h = hold.current;
+      const now = Date.now();
+      if (h.hover || h.focus || !h.visible || document.hidden || now < h.touchUntil || now - h.lastMove < every) return;
+      go(atRef.current + 1);
+    }, 250);
+    return () => { clearInterval(tick); seen.disconnect(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slides.length, every]);
+
+  if (!slides.length) return null;
+  return (
+    <div
+      ref={root}
+      className={`oh-carousel ${className}`}
+      role="region"
+      aria-roledescription="carousel"
+      aria-label={label}
+      onMouseEnter={() => { hold.current.hover = true; }}
+      onMouseLeave={() => { hold.current.hover = false; hold.current.lastMove = Date.now(); }}
+      onFocus={() => { hold.current.focus = true; }}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) { hold.current.focus = false; hold.current.lastMove = Date.now(); } }}
+      onTouchStart={() => { hold.current.touchUntil = Date.now() + 8000; }}
+    >
+      <div className="oh-carousel__stage">
+        <div className="oh-carousel__track" ref={track}>
+          {slides.map((slide, i) => (
+            <div
+              key={i}
+              className={`oh-carousel__slide ${i === at ? 'is-on' : ''}`}
+              data-i={i}
+              aria-roledescription="slide"
+              aria-label={`${i + 1} / ${slides.length}`}
+              aria-hidden={i === at ? undefined : true}
+              onClick={i === at ? undefined : () => go(i)}
+            >
+              {slide}
+            </div>
+          ))}
+        </div>
+        {many && (
+          <>
+            <button type="button" className="oh-carousel__arrow oh-carousel__arrow--prev" onClick={() => go(at - 1)} aria-label={he ? 'הקודם' : 'Previous'}>
+              <span aria-hidden="true">{he ? '›' : '‹'}</span>
+            </button>
+            <button type="button" className="oh-carousel__arrow oh-carousel__arrow--next" onClick={() => go(at + 1)} aria-label={he ? 'הבא' : 'Next'}>
+              <span aria-hidden="true">{he ? '‹' : '›'}</span>
+            </button>
+          </>
+        )}
+      </div>
+      {many && (
+        <div className="oh-carousel__dots">
+          {slides.map((_, i) => (
+            <button key={i} type="button" aria-label={`${i + 1} / ${slides.length}`} aria-current={i === at ? 'true' : undefined} className={i === at ? 'is-on' : ''} onClick={() => go(i)} />
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

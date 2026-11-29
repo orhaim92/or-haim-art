@@ -1,10 +1,17 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { pick, type Lang } from '@/core/content/types';
-import { ArtCard } from '@/site/components/server';
+import { ArtCard, Splash } from '@/site/components/server';
 import { getArtworks, getCategories } from '@/site/content';
+import { pageMeta } from '@/site/seo';
 import { t } from '@/site/dict';
 
 type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ cat?: string }> };
+
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  return pageMeta((await params).lang as Lang, '/gallery', 'gallery');
+}
 
 export default async function Gallery({ params, searchParams }: Props) {
   const lang = (await params).lang as Lang;
@@ -14,10 +21,11 @@ export default async function Gallery({ params, searchParams }: Props) {
   // Only categories that have paintings are offered, so no filter leads to an empty wall.
   const used = categories.filter((c) => artworks.some((a) => a.category === c.id));
   const shown = cat ? artworks.filter((a) => a.category === cat) : artworks;
-  const chip = (on: boolean) => `inline-flex min-h-[46px] items-center border-[1.5px] px-5 font-semibold ${on ? 'border-green bg-green text-white' : 'border-line bg-card'}`;
+  const chip = (on: boolean) => `inline-flex min-h-[46px] items-center border-[1.5px] px-5 font-semibold ${on ? 'border-ink bg-ink text-wall' : 'border-line bg-card'}`;
 
   return (
-    <>
+    <div className="oh-deco">
+      <Splash v="b" at="top" />
       <div className="wrap pb-[clamp(20px,3vw,40px)] pt-[clamp(36px,5vw,72px)]">
         <span className="eyebrow">{d.eyebrow}</span>
         <h1 className="serif text-[clamp(52px,8vw,120px)] font-bold">{d.title}</h1>
@@ -38,6 +46,7 @@ export default async function Gallery({ params, searchParams }: Props) {
           <p className="text-mute">{d.none}</p>
         )}
       </div>
-    </>
+      <Splash v="c" at="bottom" />
+    </div>
   );
 }

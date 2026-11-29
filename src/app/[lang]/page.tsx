@@ -1,60 +1,156 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { pick, type Lang } from '@/core/content/types';
-import { HeroRotator } from '@/site/components/client';
-import { ArtCard, Stars } from '@/site/components/server';
-import { getArtworks, getCategories, getHero, getLifestyle, getReviews, getSettings } from '@/site/content';
-import { t } from '@/site/dict';
+import { Carousel, ReviewForm } from '@/site/components/client';
+import { HeroFilm } from '@/site/components/HeroFilm';
+import { ArtCard, Splash, Stars } from '@/site/components/server';
+import { getArtworks, getCategories, getLifestyle, getReviews, getSettings } from '@/site/content';
+import { t, waLink } from '@/site/dict';
+import { abs, jsonLd, pageMeta } from '@/site/seo';
 
+/** Sender-name colours, the way a group chat tells people apart. */
+const CHAT_NAME_COLORS = ['#1f7aa8', '#c2410c', '#3f7d14', '#a21caf', '#a16207'];
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  return pageMeta((await params).lang as Lang, '', 'home');
+}
+
+/**
+ * The home page of a dark gallery. One authored moment: the opening film, played by scroll,
+ * ends on "Tree of Life". Everything after it is calm: the works, the homes they hang in,
+ * commissions, and the painter. Every picture and sentence below the film comes from the admin.
+ */
 export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
   const lang = (await params).lang as Lang;
-  const d = t(lang).home;
-  const [settings, artworks, categories, hero, homes, reviews] = await Promise.all([getSettings(), getArtworks(), getCategories(), getHero(), getLifestyle(), getReviews()]);
+  const d = t(lang);
+  const h = d.home;
+  const [settings, artworks, categories, homes, reviews] = await Promise.all([getSettings(), getArtworks(), getCategories(), getLifestyle(), getReviews()]);
   const featured = artworks.filter((a) => a.featured).slice(0, 4);
-  const sec = 'py-[clamp(56px,7vw,112px)]';
+  const tree = artworks.find((a) => a.slug === 'tree');
+  const name = pick(settings.siteName, lang);
 
   return (
     <>
-      {/* One large image carries the opening, the way a gallery hangs its best wall first. */}
-      <section className="relative isolate flex min-h-[540px] items-end overflow-hidden bg-ink text-white" style={{ height: 'min(82vh, 860px)' }}>
-        <HeroRotator slides={hero} />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/10" />
-        <div className="wrap relative w-full pb-[clamp(32px,5vw,72px)]">
-          <span className="eyebrow !text-[#e9c77b]">{pick(settings.heroSubtitle, lang)}</span>
-          <h1 className="serif text-[clamp(56px,10vw,150px)] font-bold leading-[0.9] tracking-[-0.03em]">{pick(settings.siteName, lang)}</h1>
-          <p className="mt-5 max-w-[30em] text-[clamp(18px,1.6vw,23px)] text-white/90">{pick(settings.lead, lang)}</p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link className="btn btn-white" href={`/${lang}/gallery`}>{d.toGallery}</Link>
-            <Link className="btn btn-ghost" href={`/${lang}/commission`}>{d.toCommission}</Link>
-          </div>
+      {/* Who painted all this, and the site itself, for search engines. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLd({
+          '@context': 'https://schema.org',
+          '@graph': [
+            { '@type': 'WebSite', '@id': abs('/#website'), url: abs(`/${lang}`), name, inLanguage: lang === 'he' ? 'he-IL' : 'en' },
+            {
+              '@type': 'Person',
+              '@id': abs('/#artist'),
+              name,
+              jobTitle: lang === 'he' ? 'צייר אקריליק' : 'Acrylic painter',
+              url: abs(`/${lang}`),
+              image: settings.storyMain ? abs(settings.storyMain.url) : undefined,
+              sameAs: [settings.instagram, settings.facebook].filter(Boolean),
+            },
+          ],
+        })}
+      />
+      {/* 1. The opening film: a brush, a canvas that turns its back, paint flying, then the painting. */}
+      <HeroFilm poster="/hero/d/000.webp">
+        <div className="oh-film__intro">
+          <h1 className="oh-film__name">{name}</h1>
+          <p className="oh-film__sub">{pick(settings.heroSubtitle, lang)}</p>
         </div>
-      </section>
-
-      <section className={sec}>
-        <div className="wrap">
-          <div className="mb-[clamp(28px,3.6vw,52px)] flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <span className="eyebrow">{d.featuredEyebrow}</span>
-              <h2 className="serif text-[clamp(36px,5vw,68px)]">{d.featuredTitle}</h2>
-            </div>
-            <Link href={`/${lang}/gallery`} className="border-b-2 border-gold pb-0.5 font-bold">{d.all(artworks.length)}</Link>
+        <div className="oh-film__outro">
+          <p className="oh-film__lead">{pick(settings.lead, lang)}</p>
+          <div className="flex flex-wrap gap-3">
+            <Link className="btn" href={`/${lang}/gallery`}>{h.toGallery}</Link>
+            <Link className="btn btn-line" href={`/${lang}/commission`}>{h.toCommission}</Link>
           </div>
-          <div className="grid grid-cols-2 gap-x-[clamp(16px,2.2vw,36px)] gap-y-10 lg:grid-cols-4">
+          {tree && (
+            <p className="oh-film__label">
+              <Link href={`/${lang}/art/${tree.slug}`}>{[pick(tree.title, lang), tree.dimensions && `${tree.dimensions} ${d.art.cm}`].filter(Boolean).join(' · ')}</Link>
+            </p>
+          )}
+        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="oh-film__logo" src="/brand/logo-light.webp" alt="" width={456} height={480} />
+      </HeroFilm>
+
+      {/* 2. Selected works. */}
+      {featured.length > 0 && (
+        <section className="oh-sec oh-deco">
+          <Splash v="b" at="above" />
+          <div className="wrap">
+          <div className="oh-sec__head">
+            <h2 className="serif">{h.featuredTitle}</h2>
+            <Link href={`/${lang}/gallery`} className="oh-link">{h.all(artworks.length)}</Link>
+          </div>
+          <div className="oh-works">
             {featured.map((a) => <ArtCard key={a.id} a={a} lang={lang} categories={categories} />)}
           </div>
-        </div>
-      </section>
-
-      <section className="bg-green py-[clamp(56px,7vw,112px)] text-[#f3efe4]">
-        <div className="wrap grid items-center gap-[clamp(24px,5vw,80px)] lg:grid-cols-[1fr_.8fr]">
-          <div>
-            <span className="eyebrow">{d.commissionEyebrow}</span>
-            <h2 className="serif text-[clamp(36px,5vw,68px)] text-white">{pick(settings.commissionTitle, lang)}</h2>
-            <p className="my-6 max-w-[28em] text-xl text-[#c9d2c8]">{pick(settings.commissionText, lang)}</p>
-            <Link className="btn btn-gold" href={`/${lang}/commission`}>{d.commissionCta}</Link>
           </div>
+        </section>
+      )}
+
+      {/* 3. On real walls, and what the people living with them say. */}
+      <section className="oh-sec oh-sec--after oh-deco">
+          <Splash v="c" at="bottom" />
+          <div className="wrap">
+          {homes.length > 0 && (
+            <>
+              <div className="oh-sec__head oh-sec__head--center">
+                <h2 className="serif">{h.homesTitle}</h2>
+                <p>{h.homesText}</p>
+              </div>
+              {/* One home at a time, each photo whole. */}
+              <Carousel lang={lang} label={h.homesTitle} className="oh-carousel--homes">
+                {homes.map((x) => (
+                  <figure key={x.id} className="oh-home">
+                    <Image src={x.image.url} alt={pick(x.caption, lang) || h.homesTitle} fill sizes="(max-width: 640px) 90vw, 560px" className="object-contain" />
+                    {pick(x.caption, lang) && <figcaption>{pick(x.caption, lang)}</figcaption>}
+                  </figure>
+                ))}
+              </Carousel>
+            </>
+          )}
+          {/* The customers' messages, and under them a place to add one. */}
+          <div className="oh-talk">
+          {reviews.length > 0 && (
+            /* Each review on its own, like a message a customer sent. */
+            <div className="oh-bubbles">
+              <h3 className="serif oh-bubbles__title">{h.reviewsTitle}</h3>
+              {/* One review at a time, so more reviews never make the page longer. */}
+              <Carousel lang={lang} label={h.reviewsTitle}>
+                {reviews.map((r, i) => (
+                  <blockquote key={r.id} className="oh-msg" style={{ '--who': CHAT_NAME_COLORS[i % CHAT_NAME_COLORS.length] } as React.CSSProperties}>
+                    <cite className="oh-msg__name">{r.name}</cite>
+                    <div className="oh-msg__body">
+                      {r.photo && (
+                        <span className="oh-msg__photo">
+                          <Image src={r.photo.url} alt="" fill sizes="96px" className="object-cover" />
+                        </span>
+                      )}
+                      <p>{pick(r.text, lang)}</p>
+                    </div>
+                    <span className="oh-msg__meta"><Stars n={r.rating} /></span>
+                  </blockquote>
+                ))}
+              </Carousel>
+            </div>
+          )}
+          {/* Anyone who bought a painting can leave a review; it goes live after approval. */}
+          <div className="oh-review-box">
+            <h3 className="serif">{d.review.title}</h3>
+            <p>{d.review.text}</p>
+            <ReviewForm lang={lang} />
+          </div>
+          </div>
+          </div>
+        </section>
+
+      {/* 4. A painting made for you. */}
+      <section className="oh-sec oh-made oh-deco">
+        <Splash v="a" at="top" />
+        <div className="oh-split wrap">
           {settings.commissionMedia && (
-            <div className="relative aspect-[4/5] max-h-[560px] w-full">
+            <div className="oh-split__media">
               {settings.commissionMedia.type === 'video' ? (
                 <video src={settings.commissionMedia.url} autoPlay muted loop playsInline className="h-full w-full object-cover" />
               ) : (
@@ -62,63 +158,32 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               )}
             </div>
           )}
+          <div>
+            <span className="eyebrow">{h.commissionEyebrow}</span>
+            <h2 className="serif">{pick(settings.commissionTitle, lang)}</h2>
+            <p className="oh-split__text">{pick(settings.commissionText, lang)}</p>
+            <Link className="btn" href={`/${lang}/commission`}>{h.commissionCta}</Link>
+          </div>
         </div>
       </section>
 
-      {homes.length > 0 && (
-        <section className={sec}>
-          <div className="wrap">
-            <div className="mb-[clamp(28px,3.6vw,52px)] flex flex-wrap items-end justify-between gap-6">
-              <div>
-                <span className="eyebrow">{d.homesEyebrow}</span>
-                <h2 className="serif text-[clamp(36px,5vw,68px)]">{d.homesTitle}</h2>
-              </div>
-              <p className="max-w-[30em] text-mute">{d.homesText}</p>
-            </div>
-            <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3.5">
-              {homes.map((h) => (
-                <figure key={h.id} className="m-0 flex-none snap-start">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={h.image.url} alt={pick(h.caption, lang)} loading="lazy" className="h-[clamp(300px,36vw,480px)] w-auto" />
-                  {pick(h.caption, lang) && <figcaption className="mt-2 text-[15px] text-mute">{pick(h.caption, lang)}</figcaption>}
-                </figure>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {reviews.length > 0 && (
-        <section className="pb-[clamp(56px,7vw,112px)]">
-          <div className="wrap">
-            <span className="eyebrow">{d.reviewsEyebrow}</span>
-            <h2 className="serif mb-[clamp(28px,3.6vw,52px)] text-[clamp(36px,5vw,68px)]">{d.reviewsTitle}</h2>
-            <div className="grid gap-6 md:grid-cols-2">
-              {reviews.map((r) => (
-                <blockquote key={r.id} className="m-0 grid gap-4 border border-line bg-card p-8">
-                  <Stars n={r.rating} />
-                  <p className="serif text-[26px] leading-[1.35]">{pick(r.text, lang)}</p>
-                  <footer className="flex items-center gap-3 font-bold text-gold">
-                    {r.photo && <span className="relative h-12 w-12 overflow-hidden rounded-full bg-mat"><Image src={r.photo.url} alt="" fill sizes="48px" className="object-cover" /></span>}
-                    {r.name}
-                  </footer>
-                </blockquote>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      <section className="pb-2">
-        <div className="wrap grid items-center gap-[clamp(24px,5vw,80px)] lg:grid-cols-[.8fr_1fr]">
+      {/* 5. The painter. */}
+      <section className="oh-sec oh-sec--last oh-deco">
+        <Splash v="d" at="bottom" />
+        <div className="oh-split oh-split--flip wrap">
           {settings.storyMain && (
-            <div className="relative aspect-[4/5] w-full max-w-[460px]"><Image src={settings.storyMain.url} alt={pick(settings.siteName, lang)} fill sizes="(max-width: 1024px) 100vw, 40vw" className="object-cover" /></div>
+            <div className="oh-split__media">
+              <Image src={settings.storyMain.url} alt={name} fill sizes="(max-width: 1024px) 100vw, 40vw" className="object-cover" />
+            </div>
           )}
           <div>
-            <span className="eyebrow">{d.aboutEyebrow}</span>
-            <h2 className="serif text-[clamp(36px,5vw,68px)]">{d.aboutTitle}</h2>
-            <p className="mt-5 max-w-[32em] whitespace-pre-line text-xl text-mute">{pick(settings.aboutTeaser, lang)}</p>
-            <p className="mt-6"><Link href={`/${lang}/about`} className="border-b-2 border-gold pb-0.5 font-bold">{d.aboutMore}</Link></p>
+            <h2 className="serif">{h.aboutTitle}</h2>
+            <p className="oh-split__text">{pick(settings.aboutTeaser, lang)}</p>
+            <div className="oh-actions">
+              <Link className="btn" href={`/${lang}/gallery`}>{h.toGallery}</Link>
+              <Link className="oh-link" href={`/${lang}/about`}>{h.aboutMore}</Link>
+              <a className="oh-link" target="_blank" rel="noopener" href={waLink(settings.whatsapp, d.wa.hello)}>{h.write}</a>
+            </div>
           </div>
         </div>
       </section>

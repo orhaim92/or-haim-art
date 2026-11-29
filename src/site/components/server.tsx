@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { siFacebook, siInstagram, siWhatsapp } from 'simple-icons';
 import { pick, type Lang } from '@/core/content/types';
 import { type Artwork, type Category, type Settings, cost, mainImage } from '../content';
 import { nis, t, waLink } from '../dict';
@@ -8,11 +9,11 @@ import { LangSwitch, NavLinks, Newsletter } from './client';
 
 export function SiteHeader({ lang, settings }: { lang: Lang; settings: Settings }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-wall/90 backdrop-blur-md">
-      <div className="wrap flex h-20 items-center justify-between gap-4">
-        <Link href={`/${lang}`} className="serif text-[22px] font-bold sm:text-[26px]">
-          {pick(settings.siteName, lang)}
-          <small className="-mt-0.5 block font-sans text-[11px] font-semibold tracking-[0.2em] text-gold">ORIGINAL ACRYLIC ART</small>
+    <header className="sticky top-0 z-30 border-b border-line bg-wall">
+      <div className="wrap flex h-14 items-center justify-between gap-4 lg:h-[68px]">
+        <Link href={`/${lang}`} className="flex items-center" aria-label={pick(settings.siteName, lang)}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/logo-light-sm.webp" alt="" width={152} height={160} className="h-11 w-auto lg:h-[52px]" />
         </Link>
         <NavLinks lang={lang} />
         <div className="flex items-center gap-1">
@@ -47,18 +48,27 @@ export function ArtCard({ a, lang, categories }: { a: Artwork; lang: Lang; categ
           <Image src={img.url} alt={pick(a.title, lang)} fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" className={`object-cover transition-transform duration-[900ms] group-hover:scale-[1.045] ${a.originalAvailable ? '' : 'opacity-80 grayscale-[.55]'}`} />
         )}
         {!a.originalAvailable ? (
-          <span className="absolute start-3.5 top-3.5 bg-ink px-3.5 py-1 text-sm font-bold text-white">{d.soldFlag}</span>
+          <span className="absolute start-3.5 top-3.5 bg-black/75 px-3.5 py-1 text-sm font-bold text-white">{d.soldFlag}</span>
         ) : a.salePrice ? (
-          <span className="absolute start-3.5 top-3.5 bg-sale px-3.5 py-1 text-sm font-bold text-white">{d.sale}</span>
+          <span className="absolute start-3.5 top-3.5 bg-sale px-3.5 py-1 text-sm font-bold text-black">{d.sale}</span>
         ) : null}
       </div>
       <div>
-        <h3 className="serif text-[21px] sm:text-[26px]">{pick(a.title, lang)}</h3>
+        <h3 className="text-[18px] font-semibold leading-snug sm:text-[20px]">{pick(a.title, lang)}</h3>
         <div className="text-[15px] text-mute">{[a.dimensions && `${a.dimensions} ${d.cm}`, cat && pick(cat.name, lang)].filter(Boolean).join(' · ')}</div>
       </div>
-      <div className="text-xl font-bold">{a.originalAvailable ? <Price a={a} /> : <span className="font-normal text-mute">{nis(cost(a))}</span>}</div>
+      <div className="text-[17px] font-semibold tabular-nums">{a.originalAvailable ? <Price a={a} /> : <span className="font-normal text-mute">{nis(cost(a))}</span>}</div>
     </Link>
   );
+}
+
+/**
+ * A paint splash from the opening film, laid behind a section so the dark wall is not empty.
+ * Each splash has one straight edge (where the canvas was); that edge always sits on the screen edge.
+ */
+export function Splash({ v, at = 'top' }: { v: 'a' | 'b' | 'c' | 'd'; at?: 'top' | 'mid' | 'bottom' | 'above' | 'low' }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={`/brand/splash/${v}.webp`} alt="" aria-hidden="true" loading="lazy" decoding="async" className={`oh-splash oh-splash--${v} oh-splash--${at}`} />;
 }
 
 export function Stars({ n }: { n: number }) {
@@ -70,10 +80,21 @@ export function Stars({ n }: { n: number }) {
   );
 }
 
+/** One social network as its own logo. The name is kept for screen readers and as a tooltip. */
+export function SocialLink({ href, icon, label }: { href: string; icon: { path: string; hex: string }; label: string }) {
+  return (
+    <a href={href} target="_blank" rel="noopener" aria-label={label} title={label} className="oh-social" style={{ '--brand': `#${icon.hex}` } as React.CSSProperties}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d={icon.path} />
+      </svg>
+    </a>
+  );
+}
+
 export function SiteFooter({ lang, settings }: { lang: Lang; settings: Settings }) {
   const d = t(lang);
   return (
-    <footer className="mt-[clamp(56px,7vw,112px)] bg-ink text-[#bdb6a7]">
+    <footer className="mt-[clamp(56px,7vw,112px)] border-t border-line bg-card text-mute">
       <div className="wrap grid gap-10 py-14 lg:grid-cols-[1.3fr_1fr_1fr]">
         <div className="grid content-start gap-4">
           <h3 className="serif text-[30px] text-white">{d.footer.newsTitle}</h3>
@@ -87,10 +108,12 @@ export function SiteFooter({ lang, settings }: { lang: Lang; settings: Settings 
           ))}
         </div>
         <div>
-          <b className="mb-2 block text-white">{d.footer.contact}</b>
-          <a className="block min-h-9 hover:text-white" target="_blank" rel="noopener" href={waLink(settings.whatsapp)}>{d.footer.whatsapp}</a>
-          {settings.instagram && <a className="block min-h-9 hover:text-white" target="_blank" rel="noopener" href={settings.instagram}>{d.footer.instagram}</a>}
-          {settings.facebook && <a className="block min-h-9 hover:text-white" target="_blank" rel="noopener" href={settings.facebook}>{d.footer.facebook}</a>}
+          <b className="mb-3 block text-white">{d.footer.contact}</b>
+          <div className="flex gap-3">
+            <SocialLink href={waLink(settings.whatsapp)} icon={siWhatsapp} label={d.footer.whatsapp} />
+            {settings.instagram && <SocialLink href={settings.instagram} icon={siInstagram} label={d.footer.instagram} />}
+            {settings.facebook && <SocialLink href={settings.facebook} icon={siFacebook} label={d.footer.facebook} />}
+          </div>
         </div>
       </div>
       <div className="wrap border-t border-white/10 py-6 text-[15px]">

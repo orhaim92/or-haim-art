@@ -134,7 +134,7 @@ export const collections: Collection[] = [
     key: 'reviews',
     label: 'ביקורות',
     singular: 'ביקורת',
-    description: 'מה שלקוחות כתבו. רק ביקורות פעילות מופיעות בעמוד הבית.',
+    description: 'מה שלקוחות כתבו. רק ביקורות פעילות מופיעות בעמוד הבית. ביקורת שגולש שולח מהאתר מגיעה לכאן כ"לא פעילה": קוראים אותה ומפעילים אם רוצים שתופיע.',
     emptyText: 'עדיין אין ביקורות. הוסיפו את הראשונה.',
     sortable: true,
     defaults: { rating: 5, active: true },

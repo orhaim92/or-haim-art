@@ -1,7 +1,15 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import { pick, type Lang } from '@/core/content/types';
+import { Splash } from '@/site/components/server';
 import { getSettings } from '@/site/content';
+import { pageMeta } from '@/site/seo';
 import { t, waLink } from '@/site/dict';
+
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  return pageMeta((await params).lang as Lang, '/commission', 'commission');
+}
 
 export default async function Commission({ params }: { params: Promise<{ lang: string }> }) {
   const lang = (await params).lang as Lang;
@@ -10,7 +18,8 @@ export default async function Commission({ params }: { params: Promise<{ lang: s
   const media = settings.commissionMedia;
 
   return (
-    <>
+    <div className="oh-deco">
+      <Splash v="b" at="top" />
       <div className="wrap pb-[clamp(28px,4vw,56px)] pt-[clamp(36px,5vw,72px)]">
         <span className="eyebrow">{d.eyebrow}</span>
         <h1 className="serif max-w-[12em] text-[clamp(48px,7.4vw,112px)] font-bold">{pick(settings.commissionPageTitle, lang)}</h1>
@@ -49,6 +58,7 @@ export default async function Commission({ params }: { params: Promise<{ lang: s
           </div>
         </div>
       </section>
-    </>
+      <Splash v="c" at="bottom" />
+    </div>
   );
 }

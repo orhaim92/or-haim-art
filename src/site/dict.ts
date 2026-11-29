@@ -14,9 +14,15 @@ const he = {
   home: {
     toGallery: 'לגלריה', toCommission: 'להזמין ציור אישי', featuredEyebrow: 'יצירות נבחרות', featuredTitle: 'ציור אחד משנה חדר שלם.',
     all: (n: number) => `לכל ${n} היצירות`, commissionEyebrow: 'ציור בהזמנה אישית', commissionCta: 'איך זה עובד',
-    homesEyebrow: 'בבתים שלכם', homesTitle: 'ככה זה נראה על הקיר.', homesText: 'תמונות שלקוחות שלחו אחרי שתלו את הציור.',
+    homesEyebrow: 'בבתים שלכם', homesTitle: 'ככה זה נראה אצלכם.', homesText: 'תמונות שלקוחות שלחו אחרי שתלו את הציור.',
     reviewsEyebrow: 'לקוחות מספרים', reviewsTitle: 'מה אומרים מי שכבר תלו.',
-    aboutEyebrow: 'מי אני', aboutTitle: 'מתכנת ביום, צייר בכל רגע אחר.', aboutMore: 'לסיפור המלא',
+    aboutEyebrow: 'מי אני', aboutTitle: 'נעים להכיר, אני אור.', aboutMore: 'לסיפור המלא',
+    write: 'לכתוב לי בוואטסאפ',
+  },
+  review: {
+    title: 'קניתם ציור? אשמח לשמוע.', text: 'הביקורת תופיע באתר אחרי שאאשר אותה.',
+    stars: 'דירוג', star: (n: number) => `${n} מתוך 5 כוכבים`, name: 'השם שלכם', body: 'מה תרצו לספר?', send: 'שליחת ביקורת', sending: 'שולח…',
+    done: 'תודה! הביקורת התקבלה ותופיע באתר אחרי אישור.', needName: 'כתבו את השם שלכם.', needText: 'כתבו כמה מילים על הציור.', needRating: 'בחרו דירוג בכוכבים.', failed: 'הביקורת לא נשמרה. נסו שוב בעוד רגע.', preview: 'זו תצוגה מקומית בלי מסד נתונים, ולכן הביקורת לא נשמרה. באתר החי היא תישמר.',
   },
   gallery: { eyebrow: 'גלריה', title: 'כל היצירות', text: 'ציורי אקריליק מקוריים על קנבס. מכל ציור יש אחד בלבד.', all: 'הכול', none: 'אין כרגע ציורים בקטגוריה הזו.' },
   art: {
@@ -62,9 +68,15 @@ const en: typeof he = {
   home: {
     toGallery: 'View the gallery', toCommission: 'Commission a painting', featuredEyebrow: 'Selected works', featuredTitle: 'One painting changes a whole room.',
     all: (n: number) => `All ${n} works`, commissionEyebrow: 'Custom commissions', commissionCta: 'How it works',
-    homesEyebrow: 'In your homes', homesTitle: 'How it looks on the wall.', homesText: 'Photos customers sent after hanging their painting.',
+    homesEyebrow: 'In your homes', homesTitle: 'How it looks in your home.', homesText: 'Photos customers sent after hanging their painting.',
     reviewsEyebrow: 'Customers say', reviewsTitle: 'From people who already hung one.',
-    aboutEyebrow: 'About me', aboutTitle: 'A programmer by day, a painter every other moment.', aboutMore: 'Read the full story',
+    aboutEyebrow: 'About me', aboutTitle: "Nice to meet you, I'm Or.", aboutMore: 'Read the full story',
+    write: 'Write to me on WhatsApp',
+  },
+  review: {
+    title: 'Bought a painting? I would love to hear.', text: 'Your review appears on the site after I approve it.',
+    stars: 'Rating', star: (n: number) => `${n} out of 5 stars`, name: 'Your name', body: 'What would you like to share?', send: 'Send review', sending: 'Sending…',
+    done: 'Thank you! Your review was received and will appear after approval.', needName: 'Please enter your name.', needText: 'Please write a few words about the painting.', needRating: 'Please choose a star rating.', failed: 'The review was not saved. Try again in a moment.', preview: 'This is a local preview with no database, so the review was not saved. On the live site it will be.',
   },
   gallery: { eyebrow: 'Gallery', title: 'All works', text: 'Original acrylic paintings on canvas. There is only one of each.', all: 'All', none: 'No paintings in this category right now.' },
   art: {

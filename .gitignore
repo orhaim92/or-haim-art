@@ -63,3 +63,5 @@ mizrahi-postlogin-*.html
 .env*.local
 
 .vercel
+
+.vercel

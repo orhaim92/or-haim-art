@@ -1,0 +1,946 @@
+/* The public shop: a dark gallery. Near-black walls that match the opening film, bone-white type,
+   one warm accent taken from the brush in the logo. The paintings supply the colour.
+   Everything is scoped to .site, so the admin keeps its own look. */
+
+body:has(.site) {
+  background: #0b0b0c;
+}
+
+.site {
+  --color-wall: #0b0b0c;
+  --color-mat: #18181b;
+  --color-card: #131315;
+  --color-ink: #ede9e3;
+  --color-mute: #a39f98;
+  --color-line: #2b2b2f;
+  /* "green" is the solid button colour and "gold" the accent across the shared components. */
+  --color-green: #ede9e3;
+  --color-green-deep: #ffffff;
+  --color-gold: #f0913d;
+  --color-sale: #ff7a5c;
+  --font-serif: var(--font-heebo), Arial, sans-serif;
+  --font-sans: var(--font-heebo), Arial, sans-serif;
+
+  --hdr: 98px;
+  --gutter: max(20px, env(safe-area-inset-left, 0px));
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+
+  min-height: 100vh;
+  background: var(--color-wall);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  color-scheme: dark;
+}
+@media (min-width: 1024px) {
+  .site {
+    --hdr: 72px;
+    --gutter: max(24px, calc((100vw - 1320px) / 2 + 20px));
+  }
+}
+
+.site ::selection {
+  background: var(--color-gold);
+  color: #0b0b0c;
+}
+.site :focus-visible {
+  outline-color: var(--color-gold);
+}
+
+/* Headings: one family, light and large. Page titles are the only heavy type. */
+.site .serif {
+  font-weight: 300;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.site h1.serif {
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+.site .eyebrow {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--color-mute);
+  margin-bottom: 12px;
+}
+
+/* Buttons on a dark wall: a bone-white solid and a hairline outline. */
+.site .btn {
+  color: #0b0b0c;
+  font-weight: 600;
+  transition: background 0.16s var(--ease), color 0.16s var(--ease), border-color 0.16s var(--ease), transform 0.12s var(--ease);
+}
+.site .btn:active {
+  transform: translateY(1px);
+}
+.site .btn-line {
+  background: transparent;
+  color: var(--color-ink);
+  border-color: color-mix(in oklab, var(--color-ink) 45%, transparent);
+}
+.site .btn-line:hover {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: #0b0b0c;
+}
+.site .btn-white,
+.site .btn-gold {
+  background: var(--color-gold);
+  border-color: var(--color-gold);
+  color: #0b0b0c;
+}
+.site .btn-white:hover,
+.site .btn-gold:hover {
+  background: #f5a35c;
+  border-color: #f5a35c;
+}
+.site .field {
+  background: var(--color-card);
+  border-color: var(--color-line);
+  color: var(--color-ink);
+}
+
+.oh-link {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-gold);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+  transition: color 0.16s var(--ease);
+}
+.oh-link:hover {
+  color: var(--color-gold);
+}
+
+/* ------------------------------------------------------------- opening -- */
+/* The opening film: scroll moves the brush, the canvas turns, paint flies, the painting arrives.
+   The section is tall; the stage sticks under the header while the scroll plays the frames. */
+.oh-film {
+  position: relative;
+  height: 400svh;
+}
+.oh-film__stage {
+  position: sticky;
+  top: var(--hdr);
+  height: calc(100svh - var(--hdr));
+  overflow: hidden;
+  background: #0b0b0c;
+}
+.oh-film__poster,
+.oh-film__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.oh-film__poster {
+  object-fit: cover;
+}
+.oh-film__canvas {
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+}
+.oh-film[data-ready] .oh-film__canvas {
+  opacity: 1;
+}
+/* The stage's lower edge melts into the page, so the next section does not start on a hard line. */
+.oh-film__stage::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 18%;
+  background: linear-gradient(to top, #0b0b0c, transparent);
+  pointer-events: none;
+}
+
+.oh-film__intro,
+.oh-film__outro {
+  position: absolute;
+  z-index: 2;
+  inset-inline: var(--gutter);
+  bottom: clamp(28px, 7svh, 72px);
+  display: grid;
+  gap: 14px;
+}
+.oh-film__intro {
+  opacity: clamp(0, calc(1 - var(--p, 0) / 0.1), 1);
+}
+.oh-film__outro {
+  opacity: clamp(0, calc((var(--p, 0) - 0.84) / 0.08), 1);
+  pointer-events: none;
+}
+.oh-film[data-end] .oh-film__outro {
+  pointer-events: auto;
+}
+.oh-film__name {
+  margin: 0;
+  font-size: clamp(2.6rem, 6.4vw, 5.6rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+.oh-film__sub {
+  max-width: 26em;
+  font-size: clamp(17px, 1.4vw, 20px);
+  color: var(--color-mute);
+}
+.oh-film__lead {
+  max-width: 17em;
+  font-size: clamp(1.4rem, 2.3vw, 2.2rem);
+  font-weight: 300;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.oh-film__label {
+  font-size: 14px;
+  color: var(--color-mute);
+}
+.oh-film__label a:hover {
+  color: var(--color-ink);
+}
+.oh-film__logo {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .oh-film__intro,
+  .oh-film__outro {
+    inset-inline: var(--gutter) auto;
+    width: min(30rem, 30vw);
+  }
+  /* The film opens with the brush head on the left: the title always takes the empty bottom-right
+     corner, in both languages (physical right, not the reading side). */
+  .oh-film__intro {
+    width: auto;
+    left: auto;
+    right: var(--gutter);
+    text-align: right;
+    justify-items: end;
+    bottom: clamp(56px, 12svh, 120px);
+  }
+  .oh-film__name {
+    white-space: nowrap;
+  }
+  .oh-film__outro {
+    bottom: auto;
+    top: 50%;
+    translate: 0 -50%;
+  }
+  /* At the end the logo hangs on the other side of the painting, like a signature. */
+  .oh-film__logo {
+    display: block;
+    position: absolute;
+    z-index: 2;
+    inset-inline: auto var(--gutter);
+    top: 50%;
+    translate: 0 -50%;
+    width: min(15rem, 17vw);
+    height: auto;
+    opacity: clamp(0, calc((var(--p, 0) - 0.86) / 0.08), 1);
+  }
+}
+@media (max-width: 1023.98px) {
+  /* Matches where the film's first phone frame is cropped, so the swap from poster to film is invisible. */
+  .oh-film__poster {
+    object-position: 30% 50%;
+    top: -7%;
+  }
+  /* On a phone the text sits under the painting, so the film keeps the top of the screen. */
+  /* Clear of the WhatsApp button, which floats over the bottom corner. */
+  .oh-film__outro {
+    bottom: 84px;
+  }
+  /* On a phone the brush fills the middle and its paint drips down: the title goes to the empty top. */
+  .oh-film__intro {
+    top: 22px;
+    bottom: auto;
+  }
+  .oh-film__outro .oh-film__lead {
+    font-size: 1.3rem;
+  }
+}
+/* Without motion the film is not played: the finished painting is simply there with its words. */
+@media (prefers-reduced-motion: reduce) {
+  .oh-film {
+    height: auto;
+  }
+  .oh-film__stage {
+    position: relative;
+    top: 0;
+  }
+  .oh-film__intro {
+    display: none;
+  }
+  .oh-film__outro,
+  .oh-film__logo {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* --------------------------------------------------------------- sections -- */
+.oh-sec {
+  padding-block: clamp(64px, 9vw, 144px);
+}
+/* Follows another section on the same ground: the gap above is already there. */
+.oh-sec--after {
+  padding-top: 0;
+}
+/* The footer brings its own gap. */
+.oh-sec--last {
+  padding-bottom: 0;
+}
+.oh-sec__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-bottom: clamp(28px, 4vw, 56px);
+}
+.oh-sec__head h2 {
+  font-size: clamp(2.1rem, 4.4vw, 4rem);
+}
+.oh-sec__head p {
+  max-width: 30em;
+  color: var(--color-mute);
+}
+
+/* Works: every painting on the same frame shape, so nothing shifts while images load. */
+.oh-works {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px clamp(16px, 2.2vw, 36px);
+}
+@media (min-width: 1024px) {
+  .oh-works {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* In your homes: a quiet grid, one frame shape. */
+.oh-homes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(10px, 1.6vw, 24px);
+}
+.oh-homes figure {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--color-mat);
+}
+@media (min-width: 1024px) {
+  .oh-homes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.oh-voices {
+  display: grid;
+  gap: clamp(40px, 6vw, 88px);
+  margin-top: clamp(56px, 8vw, 120px);
+}
+.oh-voice {
+  margin: 0;
+  display: grid;
+  gap: 16px;
+  max-width: 44rem;
+}
+.oh-voice:nth-child(even) {
+  justify-self: end;
+}
+.oh-voice p {
+  font-size: clamp(1.5rem, 2.7vw, 2.5rem);
+  font-weight: 300;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.oh-voice footer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 15px;
+  color: var(--color-mute);
+}
+
+/* A painting made for you: a slightly raised ground, so it reads as a different offer. */
+.oh-made {
+  background: var(--color-card);
+}
+.oh-split {
+  display: grid;
+  gap: clamp(28px, 5vw, 88px);
+  align-items: center;
+}
+.oh-split__media {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  width: 100%;
+  max-width: 500px;
+  overflow: hidden;
+  background: var(--color-mat);
+}
+.oh-split h2 {
+  font-size: clamp(2.1rem, 4.4vw, 4rem);
+}
+.oh-split__text {
+  max-width: 30em;
+  margin-block: 20px 28px;
+  font-size: clamp(18px, 1.4vw, 21px);
+  color: var(--color-mute);
+  white-space: pre-line;
+}
+.oh-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+}
+@media (min-width: 1024px) {
+  .oh-split {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  }
+  .oh-split--flip .oh-split__media {
+    order: 2;
+    justify-self: end;
+  }
+}
+
+/* ---------------------------------------------------------------- splashes -- */
+/* Paint from the opening film, behind the content, so the black wall is never empty. */
+.oh-deco {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+}
+.oh-deco > :not(.oh-splash) {
+  position: relative;
+  z-index: 1;
+}
+.oh-splash {
+  position: absolute;
+  z-index: 0;
+  width: clamp(200px, 30vw, 460px);
+  height: auto;
+  opacity: 0.5;
+  pointer-events: none;
+  user-select: none;
+}
+/* a and c were cut on their right side, b and d on their left: the cut always meets the screen edge. */
+.oh-splash--a,
+.oh-splash--c {
+  right: 0;
+}
+.oh-splash--b,
+.oh-splash--d {
+  left: 0;
+}
+/* English reads the other way: mirror, so the titles keep a clear side. */
+[dir="ltr"] .oh-splash--a,
+[dir="ltr"] .oh-splash--c {
+  right: auto;
+  left: 0;
+  transform: scaleX(-1);
+}
+[dir="ltr"] .oh-splash--b,
+[dir="ltr"] .oh-splash--d {
+  left: auto;
+  right: 0;
+  transform: scaleX(-1);
+}
+.oh-splash--top {
+  top: 0;
+}
+.oh-splash--mid {
+  top: 35%;
+}
+.oh-splash--bottom {
+  bottom: 0;
+}
+/* A fixed distance from the top: stays put when the page grows (an opened FAQ answer). */
+.oh-splash--low {
+  top: min(68svh, 620px);
+}
+/* Hangs into the empty gap above the section, clear of its heading and links. */
+.oh-splash--above {
+  top: 0;
+  translate: 0 -35%;
+}
+.oh-deco:has(.oh-splash--above) {
+  overflow: visible;
+}
+@media (max-width: 1023.98px) {
+  .oh-splash {
+    width: 52vw;
+    opacity: 0.4;
+  }
+}
+
+/* ------------------------------------------------------------------ review -- */
+.oh-review-box {
+  display: grid;
+  gap: 10px;
+  max-width: 36rem;
+  margin-top: clamp(56px, 8vw, 112px);
+  padding-top: 28px;
+  border-top: 1px solid var(--color-line);
+}
+.oh-review-box h3 {
+  font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+}
+.oh-review-box > p {
+  color: var(--color-mute);
+}
+.oh-review {
+  display: grid;
+  gap: 12px;
+  margin-top: 8px;
+}
+.oh-review__stars {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.oh-review__stars legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.oh-review__stars label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  font-size: 34px;
+  line-height: 1;
+  color: #4a4a50;
+  cursor: pointer;
+  transition: color 0.12s var(--ease), transform 0.12s var(--ease);
+}
+.oh-review__stars label.is-on {
+  color: var(--color-gold);
+}
+.oh-review__stars label:active {
+  transform: scale(0.92);
+}
+.oh-review__stars input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.oh-review__stars label:has(input:focus-visible) {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+.oh-review__trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.oh-review__done {
+  font-size: 1.15rem;
+  color: var(--color-ink);
+}
+
+/* ----------------------------------------------------------------- social -- */
+/* Each network as its own logo: bone-white at rest, its brand colour on hover. */
+.oh-social {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  color: var(--color-ink);
+  transition: color 0.16s var(--ease), border-color 0.16s var(--ease), background 0.16s var(--ease);
+}
+.oh-social svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+@media (hover: hover) and (pointer: fine) {
+  .oh-social:hover {
+    color: var(--brand);
+    border-color: var(--brand);
+  }
+}
+
+/* ----------------------------------------------------------------- bubbles -- */
+/* Each review stands alone as a received message, the bubbles staggered on the dark wall. */
+.oh-bubbles {
+  display: grid;
+  gap: clamp(22px, 3vw, 36px);
+}
+.oh-bubbles__title {
+  margin-bottom: 4px;
+  font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+}
+/* Carousel: the current slide in the middle, its neighbours peeking out blurred and dimmed at
+   the sides, so it is clear there is more. A native scroll-snap strip: a phone swipes. */
+.oh-carousel {
+  /* Sized against the screen, not the track: the track's own padding depends on it. */
+  --slide: min(52vw, 36rem);
+  display: grid;
+  /* minmax(0, 1fr): otherwise the column grows to fit every slide and nothing scrolls. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.oh-carousel__stage {
+  position: relative;
+  min-width: 0;
+}
+.oh-carousel__track {
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  /* Room on both sides, so the first and last slides can sit in the middle too. */
+  padding-inline: calc((100% - var(--slide)) / 2);
+}
+.oh-carousel__track::-webkit-scrollbar {
+  display: none;
+}
+.oh-carousel__slide {
+  flex: 0 0 var(--slide);
+  display: flex;
+  justify-content: center;
+  padding: 10px 14px 16px;
+  scroll-snap-align: center;
+  opacity: 0.35;
+  filter: blur(3px);
+  scale: 0.9;
+  cursor: pointer;
+  transition: opacity 0.45s var(--ease), filter 0.45s var(--ease), scale 0.45s var(--ease);
+}
+.oh-carousel__slide.is-on {
+  opacity: 1;
+  filter: none;
+  scale: 1;
+  cursor: auto;
+}
+.oh-carousel__slide .oh-msg {
+  width: 100%;
+  max-width: 32rem;
+}
+.oh-carousel__arrow {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: rgb(11 11 12 / 0.7);
+  font-size: 28px;
+  line-height: 1;
+  color: var(--color-ink);
+  transition: border-color 0.16s var(--ease), color 0.16s var(--ease), transform 0.12s var(--ease);
+}
+.oh-carousel__arrow--prev {
+  inset-inline-start: calc((100% - var(--slide)) / 2 - 64px);
+}
+.oh-carousel__arrow--next {
+  inset-inline-end: calc((100% - var(--slide)) / 2 - 64px);
+}
+.oh-carousel__arrow span {
+  translate: 0 -2px;
+  /* ‹ and › are mirrored automatically on a right-to-left page; keep them as written,
+     so each arrow points outward, the way it moves. */
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+@media (hover: hover) and (pointer: fine) {
+  .oh-carousel__arrow:hover {
+    border-color: var(--color-gold);
+    color: var(--color-gold);
+  }
+}
+.oh-carousel__arrow:active {
+  transform: scale(0.94);
+}
+.oh-carousel__dots {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+/* A 24px target around an 8px dot. */
+.oh-carousel__dots button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
+.oh-carousel__dots button::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-line);
+  transition: background 0.16s var(--ease), width 0.2s var(--ease);
+}
+.oh-carousel__dots button.is-on::before {
+  width: 20px;
+  background: var(--color-gold);
+}
+@media (max-width: 1023.98px) {
+  .oh-carousel {
+    --slide: 80vw;
+  }
+  /* On a phone the finger does the work. */
+  .oh-carousel__arrow {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oh-carousel__slide {
+    transition: none;
+  }
+}
+.oh-bubbles {
+  min-width: 0;
+}
+
+/* An incoming message: sits on the start side, with a small tail on its top corner. */
+.oh-msg {
+  position: relative;
+  justify-self: start;
+  max-width: min(88%, 26rem);
+  margin: 0;
+  padding: 8px 12px 7px;
+  border-radius: 0 10px 10px 10px;
+  background: #c6c8cc;
+  color: #111b21;
+  box-shadow: 0 1px 1.5px rgb(11 20 26 / 0.18), 0 12px 28px -14px rgb(0 0 0 / 0.6);
+}
+[dir="rtl"] .oh-msg {
+  border-radius: 10px 0 10px 10px;
+}
+.oh-msg::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  /* Reaches 2px into the bubble, so there is no seam where the two meet. */
+  inset-inline-start: -8px;
+  width: 10px;
+  height: 13px;
+  background: #c6c8cc;
+  clip-path: polygon(100% 0, 0 0, 100% 100%);
+}
+[dir="rtl"] .oh-msg::before {
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+.oh-msg__name {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+  color: var(--who, #1f7aa8);
+}
+/* The customer's photo as a small attachment beside the words, so every bubble keeps one size. */
+.oh-msg__body {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.oh-msg__photo {
+  position: relative;
+  flex: none;
+  width: 84px;
+  height: 84px;
+  margin-top: 4px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #e9edef;
+}
+.oh-msg p {
+  font-size: 18px;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+.oh-msg__meta {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+/* The reviews row across the full width, and the form to add one underneath it. */
+.oh-talk {
+  display: grid;
+  gap: clamp(40px, 5vw, 72px);
+  align-items: start;
+  margin-top: clamp(56px, 8vw, 112px);
+}
+.oh-talk .oh-review-box {
+  margin-top: 0;
+}
+
+/* "How it looks in your home": one room photo at a time, shown whole on the dark wall. */
+.oh-carousel--homes {
+  --slide: min(34vw, 28rem);
+}
+@media (max-width: 1023.98px) {
+  .oh-carousel--homes {
+    --slide: 72vw;
+  }
+}
+.oh-home {
+  position: relative;
+  margin: 0;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  max-height: 72svh;
+}
+.oh-home figcaption {
+  position: absolute;
+  inset-inline: 0;
+  bottom: -28px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--color-mute);
+}
+
+/* Above a centred carousel: the title and its line together, centred. */
+.oh-sec__head--center {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  text-align: center;
+}
+.oh-bubbles__title {
+  text-align: center;
+  margin-bottom: 14px;
+}
+.oh-review-box {
+  margin-inline: auto;
+  text-align: center;
+}
+.oh-review-box .oh-review__stars {
+  justify-content: center;
+}
+.oh-review-box .oh-review > div:last-child {
+  display: flex;
+  justify-content: center;
+}
+
+/* --------------------------------------------------------------- whatsapp -- */
+/* The floating WhatsApp button: a round photo with a light ring, a small green WhatsApp badge on its
+   corner, and the words sliding out beside it on hover or keyboard focus. */
+.oh-wa {
+  position: fixed;
+  z-index: 20;
+  bottom: 18px;
+  inset-inline-start: 18px;
+  display: flex;
+  align-items: center;
+}
+.oh-wa__photo {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 64px;
+  height: 64px;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 3px solid #f4f2ee;
+  background: #e9e7e2;
+  box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.65);
+  transition: transform 0.18s var(--ease);
+}
+.oh-wa__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.oh-wa__badge {
+  position: absolute;
+  z-index: 2;
+  bottom: -2px;
+  inset-inline-start: 42px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 2px solid #f4f2ee;
+  background: #25d366;
+  color: #fff;
+}
+.oh-wa__badge svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+.oh-wa__label {
+  margin-inline-start: -18px;
+  padding-block: 9px;
+  padding-inline: 28px 16px;
+  border-radius: 999px;
+  background: #f4f2ee;
+  color: #111b21;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.6);
+  opacity: 0;
+  translate: -6px 0;
+  pointer-events: none;
+  transition: opacity 0.18s var(--ease), translate 0.18s var(--ease);
+}
+[dir="rtl"] .oh-wa__label {
+  translate: 6px 0;
+}
+.oh-wa:focus-visible .oh-wa__label {
+  opacity: 1;
+  translate: 0 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .oh-wa:hover .oh-wa__label {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .oh-wa:hover .oh-wa__photo {
+    transform: scale(1.05);
+  }
+}
+.oh-wa:active .oh-wa__photo {
+  transform: scale(0.96);
+}
+.oh-wa:focus-visible {
+  outline: none;
+}
+.oh-wa:focus-visible .oh-wa__photo {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
+}
+@media (max-width: 640px) {
+  .oh-wa__photo {
+    width: 58px;
+    height: 58px;
+  }
+  .oh-wa__badge {
+    inset-inline-start: 38px;
+  }
+}

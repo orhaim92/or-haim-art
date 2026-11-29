@@ -57,7 +57,7 @@ export function CartButton({ lang }: { lang: Lang }) {
   return (
     <button type="button" onClick={() => setOpen(true)} className="inline-flex min-h-[46px] items-center gap-2 whitespace-nowrap border-[1.5px] border-ink px-3 font-bold sm:gap-2.5 sm:px-5">
       {t(lang).cart.button}
-      <span className="grid h-6 min-w-6 place-items-center rounded-full bg-gold text-[13px]">{items.length}</span>
+      <span className="grid h-6 min-w-6 place-items-center rounded-full bg-gold text-[13px] text-black">{items.length}</span>
     </button>
   );
 }
@@ -106,7 +106,7 @@ export function CartDrawer({ lang }: { lang: Lang }) {
 
   return (
     <>
-      <div onClick={() => setOpen(false)} className={`fixed inset-0 z-40 bg-ink/50 transition-opacity ${open ? 'opacity-100' : 'pointer-events-none opacity-0'}`} />
+      <div onClick={() => setOpen(false)} className={`fixed inset-0 z-40 bg-black/60 transition-opacity ${open ? 'opacity-100' : 'pointer-events-none opacity-0'}`} />
       <aside
         aria-label={d.title}
         aria-hidden={!open}

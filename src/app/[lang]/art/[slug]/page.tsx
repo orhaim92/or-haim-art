@@ -5,8 +5,9 @@ import { pick, type Lang } from '@/core/content/types';
 import { AddToCart } from '@/site/components/Cart';
 import { MediaGallery } from '@/site/components/client';
 import { ArtCard, Price } from '@/site/components/server';
-import { getArtwork, getArtworks, getCategories, getSettings } from '@/site/content';
+import { cost, getArtwork, getArtworks, getCategories, getSettings, mainImage } from '@/site/content';
 import { t, waLink } from '@/site/dict';
+import { abs, jsonLd, pageMeta } from '@/site/seo';
 
 type Props = { params: Promise<{ lang: string; slug: string }> };
 
@@ -14,7 +15,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, slug } = await params;
   const a = await getArtwork(decodeURIComponent(slug));
   if (!a) return {};
-  return { title: `${pick(a.title, lang as Lang)} · ${lang === 'en' ? 'Or Haim Sabag' : 'אור חיים סבג'}`, description: pick(a.description, lang as Lang).slice(0, 160) };
+  const l = lang as Lang;
+  const name = pick(a.title, l);
+  const size = a.dimensions ? (l === 'he' ? ` ${a.dimensions} ס״מ` : ` ${a.dimensions} cm`) : '';
+  const title = l === 'he' ? `${name} · ציור אקריליק מקורי${size} | אור חיים סבג` : `${name} · Original acrylic painting${size} | Or Haim Sabag`;
+  const text = pick(a.description, l);
+  const description = text.length > 158 ? `${text.slice(0, 155).replace(/\s+\S*$/, '')}…` : text;
+  const img = mainImage(a);
+  return pageMeta(l, `/art/${a.slug}`, { title, description }, img?.type === 'image' ? { url: img.url, alt: name } : undefined);
 }
 
 export default async function ArtPage({ params }: Props) {
@@ -27,8 +35,47 @@ export default async function ArtPage({ params }: Props) {
   const cat = categories.find((c) => c.id === a.category);
   const others = all.filter((x) => x.id !== a.id && x.originalAvailable).slice(0, 3);
 
+  const images = a.media.filter((m) => m.type === 'image').map((m) => abs(m.url));
   return (
     <>
+      {/* The painting as a product (price, availability) and its place in the site, for search engines. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLd({
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': ['Product', 'VisualArtwork'],
+              name: title,
+              description: pick(a.description, lang),
+              image: images,
+              sku: a.slug,
+              artMedium: lang === 'he' ? 'אקריליק על קנבס' : 'Acrylic on canvas',
+              artform: lang === 'he' ? 'ציור' : 'Painting',
+              ...(a.year ? { dateCreated: String(a.year) } : {}),
+              ...(a.dimensions ? { size: `${a.dimensions} cm` } : {}),
+              creator: { '@type': 'Person', '@id': abs('/#artist'), name: pick(settings.siteName, lang) },
+              brand: { '@type': 'Brand', name: pick(settings.siteName, lang) },
+              offers: {
+                '@type': 'Offer',
+                url: abs(`/${lang}/art/${a.slug}`),
+                priceCurrency: 'ILS',
+                price: cost(a),
+                availability: a.originalAvailable ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut',
+                itemCondition: 'https://schema.org/NewCondition',
+              },
+            },
+            {
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                { '@type': 'ListItem', position: 1, name: pick(settings.siteName, lang), item: abs(`/${lang}`) },
+                { '@type': 'ListItem', position: 2, name: t(lang).nav.gallery, item: abs(`/${lang}/gallery`) },
+                { '@type': 'ListItem', position: 3, name: title, item: abs(`/${lang}/art/${a.slug}`) },
+              ],
+            },
+          ],
+        })}
+      />
       <div className="wrap pt-6">
         <Link href={`/${lang}/gallery`} className="inline-flex min-h-11 items-center font-bold text-mute hover:text-ink">
           <span className="me-2 rtl:rotate-180">←</span>

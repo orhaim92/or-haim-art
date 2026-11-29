@@ -39,6 +39,26 @@ Keep the two apart so the core can become the template for the next site.
 - `src/app/[lang]/` public pages (`/he`, `/en`), `src/app/admin/` the admin, `src/proxy.ts`
   redirects `/` to `/he` and sets the `x-lang` header the root layout reads.
 
+Public look (2026-11-29, Or approved the direction): a dark gallery. `src/site/site.css` holds the
+shop's colours and layout, scoped to `.site` so the admin keeps its own look. The home page opens
+with a scroll-played film (`src/site/components/HeroFilm.tsx`): 96 WebP frames in
+`public/hero/d/` cut from a Veo 3.1 clip made in Google Flow (floating brush, canvas turns its back,
+paint bursts, "Tree of Life" revealed), cross-fading at the end into the sharp still
+`public/hero/end.webp`. The source clip and the Kling/Flow input frames are in `.claude/video` and
+`.claude/kling` (git-ignored). Light logo: `public/brand/logo-light*.webp`. Paint splashes keyed
+from the film (`public/brand/splash/`, `Splash` in `components/server.tsx`) fill the dark sections.
+Or rejected the earlier white design and its scroll effects: one authored moment, the rest calm.
+The admin's "hero images" are no longer shown on the home page.
+
+SEO (2026-11-29): page titles/descriptions and share cards come from `src/site/seo.ts`
+(`pageMeta`), each page exports `generateMetadata`; JSON-LD for the artist (home), each painting
+as Product + VisualArtwork with price and stock (art page) and FAQPage. `src/app/sitemap.ts`,
+`robots.ts`, icons `src/app/icon.png`, `apple-icon.png`, `favicon.ico` (the logo's brush), share
+image `public/brand/og.jpg`. The site address is `NEXT_PUBLIC_SITE_URL` (falls back to the
+vercel.app address): set it in Vercel when the site gets its own domain. `/` redirects to `/he`
+with 308. Visitor reviews: home page form → `submitReview` in `src/site/actions.ts`, saved to
+`reviews` switched off until Or turns them on in the admin. Social links use `simple-icons`.
+
 All content is rows in `entries` (`collection` + JSON `data`). A new site declares its own
 collections in `src/site/collections.ts`; no migration is needed for new content types.
 
@@ -50,18 +70,32 @@ collections in `src/site/collections.ts`; no migration is needed for new content
   message. In production without a database the admin stays locked.
 - With a database: `npm run db:push` (creates the tables), then `npm run db:seed` (loads the
   starting content and creates the admin from `ADMIN_EMAIL` / `ADMIN_PASSWORD`).
-- Check before finishing: `npx tsc --noEmit`, and `npx next build` with the dev server stopped.
+- Check before finishing: `npx tsc --noEmit`. Leave the dev server running when you finish; Or
+  watches the site there. `npx next build` needs it stopped, so ask Or first and restart it after.
 - Next.js 16 differs from older versions: read `node_modules/next/dist/docs/` before using an
   API you have not used here yet (`proxy.ts` replaces middleware; `params` are Promises).
 
-## Not done yet (as of 2026-11-17)
+## Not done yet (as of 2026-11-29)
 
-- Never run against a real database or Blob store: saving, login, uploads and the seed script
-  are written but untested end to end.
-- Print sizes for "prints available", drag-and-drop ordering (arrows for now), SEO files
-  (sitemap, Open Graph images), a 39 MB video of the Royal Family painting that must be
-  uploaded through the admin rather than committed.
-- Not deployed. No GitHub remote yet.
+- 2026-11-29: `db:push` and `db:seed` ran against the Neon production database (content and
+  Or's admin user are in). Local `.env.local` points at that same production database (the
+  Vercel keys are "Sensitive" and cannot be pulled; Or pasted `DATABASE_URL` and the Blob token
+  from Neon/Vercel himself). Saving a visitor review was tested end to end. Admin login,
+  editing and uploads against the real database are still untested.
+- 2026-11-29: all content images and videos moved from `public/art` to Vercel Blob (under
+  `art/` in the store); the database and `seed-data.json` point at the Blob URLs and
+  `public/art` is deleted. Only design assets stay in the repo (`public/hero`, `public/brand`).
+  A backup of the entries from before the move is in `.vercel/backup-entries-*.json`.
+- Print sizes for "prints available", drag-and-drop ordering (arrows for now), a 39 MB video of
+  the Royal Family painting that must be uploaded through the admin rather than committed.
+- Deployed 2026-11-18: https://or-haim-art.vercel.app (Vercel project `or-haim-art`, team
+  `or-haim-sabags-projects`, repo `orhaim92/or-haim-art`, auto-deploys from `main`).
+  Neon database `or-haim-art-db` and public Blob store `or-haim-art-blob` are connected to
+  Production and Preview (`DATABASE_URL`, `BLOB_READ_WRITE_TOKEN` set by Vercel).
+- The database is filled, so a redeploy will now read real content. The admin on the live site
+  still needs the auth keys below before anyone can log in.
+- Still missing in Vercel: `AUTH_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `AUTH_URL`,
+  `NEXT_PUBLIC_WHATSAPP`. Or enters the secret ones himself.
 
 ## Source material
 

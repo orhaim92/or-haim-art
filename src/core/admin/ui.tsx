@@ -293,7 +293,7 @@ export function EntryForm(p: {
             )}
             {m?.type === 'video' && <video src={m.url} controls muted className="max-w-[640px] rounded-xl" />}
             {m?.type === 'image' && <p className="text-[15px] text-mute">לחצו על התמונה במקום שצריך להישאר במרכז. הנקודה האדומה מסמנת אותו ({x}% / {y}%).</p>}
-            <Uploader ready={p.storageReady} label={m ? 'החלפה' : 'העלאת תמונה או סרטון'} onDone={(ms) => set(f.name, ms[0])} />
+            <Uploader ready={p.storageReady} imageOnly={f.accept === 'image'} label={m ? 'החלפה' : f.accept === 'image' ? 'העלאת תמונה' : 'העלאת תמונה או סרטון'} onDone={(ms) => set(f.name, ms[0])} />
           </div>
         );
       }

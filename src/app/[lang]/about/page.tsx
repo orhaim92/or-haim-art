@@ -1,8 +1,16 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { pick, type Lang } from '@/core/content/types';
+import { Splash } from '@/site/components/server';
 import { getSettings } from '@/site/content';
+import { pageMeta } from '@/site/seo';
 import { t } from '@/site/dict';
+
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  return pageMeta((await params).lang as Lang, '/about', 'about');
+}
 
 export default async function About({ params }: { params: Promise<{ lang: string }> }) {
   const lang = (await params).lang as Lang;
@@ -11,7 +19,8 @@ export default async function About({ params }: { params: Promise<{ lang: string
   const studio = [s.storyImage2, s.storyImage3].filter((m): m is NonNullable<typeof m> => !!m);
 
   return (
-    <>
+    <div className="oh-deco">
+      <Splash v="d" at="top" />
       <div className="wrap pb-[clamp(24px,3vw,44px)] pt-[clamp(36px,5vw,72px)]">
         <span className="eyebrow">{d.about.eyebrow}</span>
         <h1 className="serif max-w-[12em] text-[clamp(48px,7.4vw,112px)] font-bold">{d.about.title}</h1>
@@ -32,6 +41,7 @@ export default async function About({ params }: { params: Promise<{ lang: string
           ))}
         </div>
       )}
-    </>
+      <Splash v="a" at="bottom" />
+    </div>
   );
 }
