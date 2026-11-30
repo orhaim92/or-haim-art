@@ -51,12 +51,19 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           ],
         })}
       />
-      {/* 1. The opening film: a brush, a canvas that turns its back, paint flying, then the painting. */}
+      {/* 1. The opening film: a brush, a canvas that turns its back, paint flying, the painting,
+          then the room it hangs in. A few short lines come and go on the way; the headline and
+          the buttons wait at the end. */}
       <HeroFilm poster="/hero/d/000.webp">
         <div className="oh-film__intro">
           <h1 className="oh-film__name">{name}</h1>
           <p className="oh-film__sub">{pick(settings.heroSubtitle, lang)}</p>
         </div>
+        {/* Each line shows between --a and --b of the scroll (see FILM_END / ROOM_START in HeroFilm). */}
+        <p className="oh-film__say oh-film__say--corner" style={{ '--a': 0.1, '--b': 0.27 } as React.CSSProperties}>{h.film[0]}</p>
+        <p className="oh-film__say oh-film__say--side" style={{ '--a': 0.39, '--b': 0.5 } as React.CSSProperties}>{h.film[1]}</p>
+        <p className="oh-film__say oh-film__say--side oh-film__say--light" style={{ '--a': 0.62, '--b': 0.82 } as React.CSSProperties}>{h.film[2]}</p>
+        <div className="oh-film__scrim" aria-hidden="true" />
         <div className="oh-film__outro">
           <p className="oh-film__lead">{pick(settings.lead, lang)}</p>
           <div className="flex flex-wrap gap-3">

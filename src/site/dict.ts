@@ -12,6 +12,8 @@ const he = {
     needName: 'כתבו את השם המלא שלכם.', needPhone: 'כתבו מספר טלפון תקין, למשל 050-1234567.', failed: 'ההזמנה לא נשלחה. נסו שוב, או כתבו לי בוואטסאפ.',
   },
   home: {
+    // Short lines that appear one at a time while the opening film plays.
+    film: ['כל ציור מתחיל בתנועה אחת של מכחול.', 'מכל ציור יש רק אחד. אולי הוא מחכה בדיוק לקיר שלכם.', 'ציור מקורי משנה את כל החדר.'],
     toGallery: 'לגלריה', toCommission: 'להזמין ציור אישי', featuredEyebrow: 'יצירות נבחרות', featuredTitle: 'ציור אחד משנה חדר שלם.',
     all: (n: number) => `לכל ${n} היצירות`, commissionEyebrow: 'ציור בהזמנה אישית', commissionCta: 'איך זה עובד',
     homesEyebrow: 'בבתים שלכם', homesTitle: 'ככה זה נראה אצלכם.', homesText: 'תמונות שלקוחות שלחו אחרי שתלו את הציור.',
@@ -66,6 +68,7 @@ const en: typeof he = {
     needName: 'Please enter your full name.', needPhone: 'Please enter a valid phone number.', failed: 'The order was not sent. Try again, or write to me on WhatsApp.',
   },
   home: {
+    film: ['Every painting starts with a single stroke.', 'There is only one of each painting. Maybe this one is waiting for your wall.', 'An original painting changes the whole room.'],
     toGallery: 'View the gallery', toCommission: 'Commission a painting', featuredEyebrow: 'Selected works', featuredTitle: 'One painting changes a whole room.',
     all: (n: number) => `All ${n} works`, commissionEyebrow: 'Custom commissions', commissionCta: 'How it works',
     homesEyebrow: 'In your homes', homesTitle: 'How it looks in your home.', homesText: 'Photos customers sent after hanging their painting.',

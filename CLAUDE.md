@@ -44,7 +44,11 @@ shop's colours and layout, scoped to `.site` so the admin keeps its own look. Th
 with a scroll-played film (`src/site/components/HeroFilm.tsx`): 96 WebP frames in
 `public/hero/d/` cut from a Veo 3.1 clip made in Google Flow (floating brush, canvas turns its back,
 paint bursts, "Tree of Life" revealed), cross-fading at the end into the sharp still
-`public/hero/end.webp`. The source clip and the Kling/Flow input frames are in `.claude/video` and
+`public/hero/end.webp`. It then holds on black and plays a second Veo clip (2026-11-30, 95 frames
+in `public/hero/r/`, started from `end.webp`): the camera pulls back into a living room, ending on
+`public/hero/end-room.webp` (its last frame with the real painting pasted in). Three short lines
+(`dict.ts` `home.film`) come and go during the scroll; the headline (`settings.lead`) and buttons
+come at the end, in the room. The source clip and the Kling/Flow input frames are in `.claude/video` and
 `.claude/kling` (git-ignored). Light logo: `public/brand/logo-light*.webp`. Paint splashes keyed
 from the film (`public/brand/splash/`, `Splash` in `components/server.tsx`) fill the dark sections.
 Or rejected the earlier white design and its scroll effects: one authored moment, the rest calm.

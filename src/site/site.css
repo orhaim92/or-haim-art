@@ -116,11 +116,14 @@ body:has(.site) {
 }
 
 /* ------------------------------------------------------------- opening -- */
-/* The opening film: scroll moves the brush, the canvas turns, paint flies, the painting arrives.
-   The section is tall; the stage sticks under the header while the scroll plays the frames. */
+/* The opening film: scroll moves the brush, the canvas turns, paint flies, the painting arrives;
+   it holds on black, then the camera pulls back into a living room where it hangs. Short lines
+   come and go on the way; the headline and buttons wait at the end.
+   The section is tall; the stage sticks under the header while the scroll plays the frames.
+   The --p timings below follow FILM_END and ROOM_START in HeroFilm.tsx. */
 .oh-film {
   position: relative;
-  height: 400svh;
+  height: 760svh;
 }
 .oh-film__stage {
   position: sticky;
@@ -166,14 +169,50 @@ body:has(.site) {
   gap: 14px;
 }
 .oh-film__intro {
-  opacity: clamp(0, calc(1 - var(--p, 0) / 0.1), 1);
+  opacity: clamp(0, calc(1 - var(--p, 0) / 0.045), 1);
 }
 .oh-film__outro {
-  opacity: clamp(0, calc((var(--p, 0) - 0.84) / 0.08), 1);
+  /* The headline and buttons wait for the end, in the room. */
+  opacity: clamp(0, calc((var(--p, 0) - 0.925) / 0.035), 1);
   pointer-events: none;
 }
 .oh-film[data-end] .oh-film__outro {
   pointer-events: auto;
+}
+/* Short lines that come and go while the film plays, each between its own --a and --b. */
+.oh-film__say {
+  position: absolute;
+  z-index: 2;
+  margin: 0;
+  max-width: min(22rem, calc(100% - 2 * var(--gutter)));
+  font-size: clamp(1.25rem, 2vw, 1.9rem);
+  font-weight: 300;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  pointer-events: none;
+  opacity: min(clamp(0, calc((var(--p, 0) - var(--a)) / 0.025), 1), clamp(0, calc((var(--b) - var(--p, 0)) / 0.025), 1));
+}
+/* In the room the line goes high on the open wall above the painting, in dark words,
+   like a label on a gallery wall (phone and desktop alike). */
+.site .oh-film__say--light {
+  inset-inline: var(--gutter);
+  top: clamp(28px, 9svh, 96px);
+  bottom: auto;
+  translate: none;
+  max-width: none;
+  text-align: center;
+  color: #2a221b;
+  text-shadow: none;
+}
+/* Darkens the room behind the headline at the end, on the side the words sit. */
+.oh-film__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(to top, rgb(11 11 12 / 0.94), rgb(11 11 12 / 0.65) 38%, transparent 62%);
+  opacity: clamp(0, calc((var(--p, 0) - 0.915) / 0.035), 1);
 }
 .oh-film__name {
   margin: 0;
@@ -229,6 +268,25 @@ body:has(.site) {
     top: 50%;
     translate: 0 -50%;
   }
+  .oh-film__scrim {
+    background: linear-gradient(to left, rgb(11 11 12 / 0.9), rgb(11 11 12 / 0.6) 30%, transparent 52%);
+  }
+  [dir="ltr"] .oh-film__scrim {
+    background: linear-gradient(to right, rgb(11 11 12 / 0.9), rgb(11 11 12 / 0.6) 30%, transparent 52%);
+  }
+  /* The first line takes the title's corner once the title has gone (physical right, like the title). */
+  .oh-film__say--corner {
+    right: var(--gutter);
+    bottom: clamp(56px, 12svh, 120px);
+    text-align: right;
+  }
+  /* The others sit beside the painting, on the reading side, where the headline will come. */
+  .oh-film__say--side {
+    inset-inline-start: var(--gutter);
+    top: 50%;
+    translate: 0 -50%;
+    max-width: min(24rem, 28vw);
+  }
   /* At the end the logo hangs on the other side of the painting, like a signature. */
   .oh-film__logo {
     display: block;
@@ -239,7 +297,7 @@ body:has(.site) {
     translate: 0 -50%;
     width: min(15rem, 17vw);
     height: auto;
-    opacity: clamp(0, calc((var(--p, 0) - 0.86) / 0.08), 1);
+    opacity: min(clamp(0, calc((var(--p, 0) - 0.4) / 0.05), 1), clamp(0, calc((0.535 - var(--p, 0)) / 0.035), 1));
   }
 }
 @media (max-width: 1023.98px) {
@@ -261,6 +319,17 @@ body:has(.site) {
   .oh-film__outro .oh-film__lead {
     font-size: 1.3rem;
   }
+  /* On a phone the lines take the empty top while the brush works, and the dark bottom later. */
+  .oh-film__say {
+    inset-inline: var(--gutter);
+  }
+  .oh-film__say--corner {
+    top: 22px;
+  }
+  .oh-film__say--side {
+    bottom: 84px;
+    text-shadow: 0 1px 12px rgb(0 0 0 / 0.6);
+  }
 }
 /* Without motion the film is not played: the finished painting is simply there with its words. */
 @media (prefers-reduced-motion: reduce) {
@@ -271,7 +340,9 @@ body:has(.site) {
     position: relative;
     top: 0;
   }
-  .oh-film__intro {
+  .oh-film__intro,
+  .oh-film__say,
+  .oh-film__scrim {
     display: none;
   }
   .oh-film__outro,
