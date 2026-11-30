@@ -88,13 +88,16 @@ collections in `src/site/collections.ts`; no migration is needed for new content
   A backup of the entries from before the move is in `.vercel/backup-entries-*.json`.
 - Print sizes for "prints available", drag-and-drop ordering (arrows for now), a 39 MB video of
   the Royal Family painting that must be uploaded through the admin rather than committed.
+- Domain (2026-11-30): https://www.orhaimsabag.com, bought through Vercel (DNS on Vercel, renews
+  Nov 2027); the bare domain redirects to www. `NEXT_PUBLIC_SITE_URL` and `AUTH_URL` are set to it
+  in Production, and `proxy.ts` sends the production vercel.app address there with a 308.
 - Deployed 2026-11-18: https://or-haim-art.vercel.app (Vercel project `or-haim-art`, team
   `or-haim-sabags-projects`, repo `orhaim92/or-haim-art`, auto-deploys from `main`).
   Neon database `or-haim-art-db` and public Blob store `or-haim-art-blob` are connected to
   Production and Preview (`DATABASE_URL`, `BLOB_READ_WRITE_TOKEN` set by Vercel).
 - The database is filled, so a redeploy will now read real content. The admin on the live site
   still needs the auth keys below before anyone can log in.
-- Still missing in Vercel: `AUTH_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `AUTH_URL`,
+- Still missing in Vercel: `AUTH_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`,
   `NEXT_PUBLIC_WHATSAPP`. Or enters the secret ones himself.
 
 ## Source material
