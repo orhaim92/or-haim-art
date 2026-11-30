@@ -7,6 +7,15 @@ import type { Collection, Field, Media } from '@/core/content/types';
 import { hasDb } from '@/core/db';
 import { collection as findCollection } from '@/site/collections';
 
+/**
+ * After any change in the admin: every page shows it on the next visit, and so does the
+ * sitemap (built once at deploy otherwise), so search engines hear about a new painting at once.
+ */
+function refreshSite() {
+  revalidatePath('/', 'layout');
+  revalidatePath('/sitemap.xml');
+}
+
 export type Result = { ok: true; id?: string; message: string } | { ok: false; message: string };
 
 const NO_DB = 'מאגר הנתונים עוד לא מחובר, ולכן אי אפשר לשמור שינויים. צריך להוסיף את DATABASE_URL לקובץ ‎.env.local.';
@@ -95,7 +104,7 @@ export async function saveEntry(key: string, id: string | null, input: Record<st
       const [existing] = await store.list(key);
       if (existing) await store.update(key, existing.id, { ...existing.data, ...data });
       else await store.create(key, data);
-      revalidatePath('/', 'layout');
+      refreshSite();
       return { ok: true, message: 'השינויים נשמרו ומופיעים באתר.' };
     }
 
@@ -103,11 +112,11 @@ export async function saveEntry(key: string, id: string | null, input: Record<st
       const existing = await store.get(key, id);
       if (!existing) return { ok: false, message: `ה${col.singular} לא נמצא. אולי הוא נמחק.` };
       await store.update(key, id, { ...existing.data, ...data });
-      revalidatePath('/', 'layout');
+      refreshSite();
       return { ok: true, id, message: 'השינויים נשמרו ומופיעים באתר.' };
     }
     const created = await store.create(key, { ...(col.defaults ?? {}), ...data }, !!col.newestFirst);
-    revalidatePath('/', 'layout');
+    refreshSite();
     return { ok: true, id: created.id, message: `ה${col.singular} נוסף.` };
   } catch {
     return { ok: false, message: 'השמירה לא הצליחה. בדקו את החיבור לאינטרנט ונסו שוב.' };
@@ -119,7 +128,7 @@ export async function deleteEntry(key: string, id: string): Promise<Result> {
   if ('error' in g) return g.error;
   try {
     await store.remove(key, id);
-    revalidatePath('/', 'layout');
+    refreshSite();
     return { ok: true, message: `ה${g.col.singular} נמחק.` };
   } catch {
     return { ok: false, message: 'המחיקה לא הצליחה. נסו שוב.' };
@@ -131,7 +140,7 @@ export async function moveEntry(key: string, id: string, dir: -1 | 1): Promise<R
   if ('error' in g) return g.error;
   try {
     await store.move(key, id, dir);
-    revalidatePath('/', 'layout');
+    refreshSite();
     return { ok: true, message: dir < 0 ? 'עלה מקום אחד.' : 'ירד מקום אחד.' };
   } catch {
     return { ok: false, message: 'שינוי הסדר לא הצליח. נסו שוב.' };
@@ -149,7 +158,7 @@ export async function setField(key: string, id: string, name: string, value: unk
     const existing = await store.get(key, id);
     if (!existing) return { ok: false, message: `ה${g.col.singular} לא נמצא.` };
     await store.update(key, id, { ...existing.data, [name]: field.type === 'boolean' ? !!value : value });
-    revalidatePath('/', 'layout');
+    refreshSite();
     const label = field.type === 'select' ? field.options?.find((o) => o.value === value)?.label : value ? 'כן' : 'לא';
     return { ok: true, message: `${field.label}: ${label}.` };
   } catch {
