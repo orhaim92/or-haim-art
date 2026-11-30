@@ -70,18 +70,84 @@ export function HeroRotator({ slides }: { slides: HeroSlide[] }) {
   );
 }
 
+/** The magnifying glass: its size in pixels, and how far it may enlarge (as far as the photo's sharpness allows). */
+const LENS_SIZE = 220;
+const LENS_MIN = 2;
+const LENS_MAX = 4;
+
+/**
+ * A magnifying glass over a picture shown whole (object-contain): with a mouse, a round lens
+ * follows the pointer and shows that spot of the full-size picture. Touch screens keep the plain picture.
+ */
+function useLens(url: string) {
+  const box = useRef<HTMLDivElement>(null);
+  const lens = useRef<HTMLDivElement>(null);
+  const ratio = useRef(0); // the picture's width / height, known once it loads
+  const full = useRef(0); // the full-size photo's width in pixels, known once it loads
+
+  const hide = () => {
+    if (lens.current) lens.current.style.opacity = '0';
+    if (box.current) box.current.style.cursor = '';
+  };
+  const move = (e: React.PointerEvent) => {
+    const b = box.current, l = lens.current;
+    if (!b || !l || e.pointerType !== 'mouse' || !ratio.current) return;
+    // Where the picture really is inside the box (the rest is the mat around it).
+    const r = b.getBoundingClientRect();
+    const w = Math.min(r.width, r.height * ratio.current), h = w / ratio.current;
+    const left = (r.width - w) / 2, top = (r.height - h) / 2;
+    const x = e.clientX - r.left - left, y = e.clientY - r.top - top;
+    if (x < 0 || y < 0 || x > w || y > h) return hide();
+    const zoom = Math.min(LENS_MAX, Math.max(LENS_MIN, full.current / w || LENS_MIN));
+    // Over the picture the lens stands in for the pointer; over the mat around it, the pointer is back.
+    b.style.cursor = 'none';
+    l.style.opacity = '1';
+    l.style.translate = `${e.clientX - r.left - LENS_SIZE / 2}px ${e.clientY - r.top - LENS_SIZE / 2}px`;
+    l.style.backgroundSize = `${w * zoom}px ${h * zoom}px`;
+    l.style.backgroundPosition = `${LENS_SIZE / 2 - x * zoom}px ${LENS_SIZE / 2 - y * zoom}px`;
+  };
+  const onLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    const im = e.currentTarget;
+    ratio.current = im.naturalWidth / im.naturalHeight;
+    // The lens shows the original photo; once it arrives, its width sets how far the lens can go.
+    full.current = 0;
+    const big = new window.Image();
+    big.onload = () => { full.current = big.naturalWidth; };
+    big.src = url;
+  };
+  const glass = (
+    <div
+      ref={lens}
+      aria-hidden="true"
+      className="pointer-events-none absolute left-0 top-0 z-10 rounded-full opacity-0 shadow-[0_10px_40px_rgb(0_0_0/0.55)] ring-2 ring-white/80 transition-opacity duration-150"
+      style={{ width: LENS_SIZE, height: LENS_SIZE, backgroundImage: `url("${url}")`, backgroundRepeat: 'no-repeat' }}
+    />
+  );
+  return { box, glass, onLoad, move, hide };
+}
+
 /** The pictures and videos of one painting. The painting is always shown whole. */
 export function MediaGallery({ media, alt }: { media: Media[]; alt: string }) {
   const [i, setI] = useState(0);
   const cur = media[i] ?? media[0];
+  const lens = useLens(cur?.url ?? '');
   if (!cur) return <div className="aspect-[4/5] bg-mat" />;
+  const image = cur.type !== 'video';
   return (
     <div>
-      <div className="relative aspect-[4/5] bg-mat sm:aspect-[5/5]">
-        {cur.type === 'video' ? (
-          <video key={cur.url} src={cur.url} controls playsInline className="absolute inset-0 h-full w-full object-contain" />
+      <div
+        ref={lens.box}
+        className="relative aspect-[4/5] overflow-hidden bg-mat sm:aspect-[5/5]"
+        onPointerMove={image ? lens.move : undefined}
+        onPointerLeave={lens.hide}
+      >
+        {image ? (
+          <>
+            <Image key={cur.url} src={cur.url} alt={alt} fill priority sizes="(max-width: 1024px) 100vw, 55vw" className="object-contain" onLoad={lens.onLoad} />
+            {lens.glass}
+          </>
         ) : (
-          <Image key={cur.url} src={cur.url} alt={alt} fill priority sizes="(max-width: 1024px) 100vw, 55vw" className="object-contain" />
+          <video key={cur.url} src={cur.url} controls playsInline className="absolute inset-0 h-full w-full object-contain" />
         )}
       </div>
       {media.length > 1 && (
