@@ -38,7 +38,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         dangerouslySetInnerHTML={jsonLd({
           '@context': 'https://schema.org',
           '@graph': [
-            { '@type': 'WebSite', '@id': abs('/#website'), url: abs(`/${lang}`), name, inLanguage: lang === 'he' ? 'he-IL' : 'en' },
+            { '@type': 'WebSite', '@id': abs('/#website'), url: abs('/'), name, alternateName: pick(settings.siteName, lang === 'he' ? 'en' : 'he'), inLanguage: ['he-IL', 'en'] }, // the domain root: Google takes the site's name from there
             {
               '@type': 'Person',
               '@id': abs('/#artist'),

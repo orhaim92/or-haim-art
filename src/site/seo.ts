@@ -79,6 +79,8 @@ export function pageMeta(
   return {
     title,
     description,
+    // Lets search engines show a large preview of the paintings.
+    robots: { index: true, follow: true, 'max-image-preview': 'large' },
     alternates: {
       canonical: `/${lang}${path}`,
       languages: { he: `/he${path}`, en: `/en${path}`, 'x-default': `/he${path}` },
