@@ -1,3 +1,4 @@
+import { Analytics } from '@vercel/analytics/next';
 import { notFound } from 'next/navigation';
 import { siWhatsapp } from 'simple-icons';
 import { pick, type Lang } from '@/core/content/types';
@@ -43,6 +44,8 @@ export default async function SiteLayout({ children, params }: Props) {
         <span className="oh-wa__label" aria-hidden="true">{d.wa.float}</span>
       </a>
       </div>
+      {/* Visitor counts (Vercel Web Analytics, no cookies). Here and not in the root layout, so the admin is not counted. */}
+      <Analytics />
     </CartProvider>
   );
 }
