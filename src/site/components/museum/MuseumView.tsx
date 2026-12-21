@@ -3,10 +3,11 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import type { Lang } from '@/core/content/types';
 import { t } from '../../dict';
 import type { MuseumWork } from './MuseumScene';
+import { withTransition } from './transition';
 
 /** The 3D scene and three.js arrive only when a visitor actually opens the museum view. */
 const MuseumScene = dynamic(() => import('./MuseumScene'), { ssr: false });
@@ -23,7 +24,28 @@ export function ViewToggle({ lang, museum, gridHref, museumHref, className = '' 
   );
 }
 
-export function MuseumView({ lang, works, title, gridHref, museumHref }: { lang: Lang; works: MuseumWork[]; title: string; gridHref: string; museumHref: string }) {
+export interface MuseumChip { label: string; href: string; on: boolean }
+
+/** On the grid: a click on a painting lets its picture grow into the picture on the painting's page. */
+export function GridTransition() {
+  const router = useRouter();
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = (e.target as Element | null)?.closest?.('a[data-art]') as HTMLAnchorElement | null;
+      const frame = link?.querySelector('img')?.parentElement;
+      if (!link || !frame || !('startViewTransition' in document) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      e.preventDefault();
+      frame.style.viewTransitionName = 'oh-art';
+      withTransition(() => router.push(link.pathname));
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, [router]);
+  return null;
+}
+
+export function MuseumView({ lang, works, title, gridHref, museumHref, chips, at }: { lang: Lang; works: MuseumWork[]; title: string; gridHref: string; museumHref: string; chips: MuseumChip[]; at?: string }) {
   const router = useRouter();
   const d = t(lang).gallery.museum;
   const onOpen = useCallback((href: string) => router.push(href), [router]);
@@ -33,13 +55,22 @@ export function MuseumView({ lang, works, title, gridHref, museumHref }: { lang:
   return (
     <section className="oh-museum relative h-[calc(100svh-var(--hdr)-56px)] min-h-[440px] overflow-hidden bg-wall">
       <p className="absolute inset-0 grid place-items-center text-mute">{d.loading}</p>
-      <MuseumScene works={works} lang={lang} d={d} soldText={t(lang).art.soldFlag} onOpen={onOpen} onUnavailable={onUnavailable} />
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-[2] flex items-start justify-between gap-4 p-4 sm:p-6">
-        <div>
-          <span className="eyebrow block">{d.eyebrow}</span>
-          <h1 className="serif text-[clamp(26px,3.4vw,44px)] font-bold">{title}</h1>
+      <MuseumScene works={works} lang={lang} d={d} soldText={t(lang).art.soldFlag} addText={t(lang).art.add} inCartText={t(lang).art.inCart} startAt={at ? works.findIndex((w) => w.slug === at) : -1} onOpen={onOpen} onUnavailable={onUnavailable} />
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-[2] bg-gradient-to-b from-wall/80 to-transparent p-4 pb-8 sm:p-6 sm:pb-10">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <span className="eyebrow block">{d.eyebrow}</span>
+            <h1 className="serif text-[clamp(26px,3vw,40px)] font-bold">{title}</h1>
+          </div>
+          <ViewToggle lang={lang} museum gridHref={gridHref} museumHref={museumHref} className="pointer-events-auto flex-none" />
         </div>
-        <ViewToggle lang={lang} museum gridHref={gridHref} museumHref={museumHref} className="pointer-events-auto flex-none" />
+        {chips.length > 2 && (
+          <div className="pointer-events-auto -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+            {chips.map((c) => (
+              <Link key={c.href} href={c.href} scroll={false} aria-current={c.on ? 'true' : undefined} className={`inline-flex min-h-[40px] flex-none items-center border-[1.5px] px-4 text-[15px] font-semibold backdrop-blur ${c.on ? 'border-ink bg-ink text-wall' : 'border-line bg-card/80'}`}>{c.label}</Link>
+            ))}
+          </div>
+        )}
       </div>
       {/* The same paintings as ordinary links, for screen readers, keyboards and search engines. */}
       <nav aria-label={d.list} className="sr-only">

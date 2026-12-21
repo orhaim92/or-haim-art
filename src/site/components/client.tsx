@@ -7,6 +7,7 @@ import { Children, useEffect, useRef, useState } from 'react';
 import type { Lang, Media } from '@/core/content/types';
 import { type ReviewResult, submitReview, subscribe } from '../actions';
 import { t } from '../dict';
+import { arrived } from './museum/transition';
 
 /**
  * Switches language and keeps the visitor on the same page. A full page load on purpose:
@@ -168,6 +169,8 @@ export function MediaGallery({ media, alt }: { media: Media[]; alt: string }) {
   const [i, setI] = useState(0);
   const cur = media[i] ?? media[0];
   const lens = useLens(cur?.url ?? '');
+  // Lets a picture that grew out of the gallery or the museum land here (see museum/transition.ts).
+  useEffect(() => arrived(), []);
   if (!cur) return <div className="aspect-[4/5] bg-mat" />;
   const image = cur.type !== 'video';
   return (
@@ -175,6 +178,7 @@ export function MediaGallery({ media, alt }: { media: Media[]; alt: string }) {
       <div
         ref={lens.box}
         className="relative aspect-[4/5] overflow-hidden bg-mat sm:aspect-[5/5]"
+        style={{ viewTransitionName: 'oh-art' }}
         onPointerMove={image ? lens.move : undefined}
         onPointerLeave={lens.hide}
       >

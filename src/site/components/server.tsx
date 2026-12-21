@@ -37,12 +37,12 @@ export function Price({ a }: { a: Pick<Artwork, 'price' | 'salePrice'> }) {
   );
 }
 
-export function ArtCard({ a, lang, categories }: { a: Artwork; lang: Lang; categories: Category[] }) {
+export function ArtCard({ a, lang, categories, morph }: { a: Artwork; lang: Lang; categories: Category[]; morph?: boolean }) {
   const d = t(lang).art;
   const img = mainImage(a);
   const cat = categories.find((c) => c.id === a.category);
   return (
-    <Link href={`/${lang}/art/${a.slug}`} className="group grid content-start gap-3.5">
+    <Link href={`/${lang}/art/${a.slug}`} data-art={morph ? '' : undefined} className="group grid content-start gap-3.5">
       <div className="relative aspect-[4/5] overflow-hidden bg-mat">
         {img?.type === 'image' && (
           <Image src={img.url} alt={pick(a.title, lang)} fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" className={`object-cover transition-transform duration-[900ms] group-hover:scale-[1.045] ${a.originalAvailable ? '' : 'opacity-80 grayscale-[.55]'}`} />

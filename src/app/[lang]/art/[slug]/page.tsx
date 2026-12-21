@@ -9,7 +9,7 @@ import { cost, getArtwork, getArtworks, getCategories, getSettings, mainImage } 
 import { t, waLink } from '@/site/dict';
 import { abs, jsonLd, pageMeta } from '@/site/seo';
 
-type Props = { params: Promise<{ lang: string; slug: string }> };
+type Props = { params: Promise<{ lang: string; slug: string }>; searchParams: Promise<{ from?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, slug } = await params;
@@ -25,8 +25,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMeta(l, `/art/${a.slug}`, { title, description }, img?.type === 'image' ? { url: img.url, alt: name } : undefined);
 }
 
-export default async function ArtPage({ params }: Props) {
+export default async function ArtPage({ params, searchParams }: Props) {
   const { lang: rawLang, slug } = await params;
+  // A visitor who came from the museum walk goes back to it, in front of this painting.
+  const fromMuseum = (await searchParams).from === 'museum';
   const lang = rawLang as Lang;
   const d = t(lang).art;
   const [a, all, categories, settings] = await Promise.all([getArtwork(decodeURIComponent(slug)), getArtworks(), getCategories(), getSettings()]);
@@ -77,7 +79,7 @@ export default async function ArtPage({ params }: Props) {
         })}
       />
       <div className="wrap pt-6">
-        <Link href={`/${lang}/gallery`} className="inline-flex min-h-11 items-center font-bold text-mute hover:text-ink">
+        <Link href={fromMuseum ? `/${lang}/gallery?view=museum&at=${encodeURIComponent(a.slug)}` : `/${lang}/gallery`} className="inline-flex min-h-11 items-center font-bold text-mute hover:text-ink">
           <span className="me-2 rtl:rotate-180">←</span>
           {d.back}
         </Link>

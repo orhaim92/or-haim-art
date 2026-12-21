@@ -2,12 +2,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { pick, type Lang } from '@/core/content/types';
 import { ArtCard, Splash } from '@/site/components/server';
-import { MuseumView, ViewToggle } from '@/site/components/museum/MuseumView';
+import { GridTransition, MuseumView, ViewToggle } from '@/site/components/museum/MuseumView';
 import { cost, getArtworks, getCategories } from '@/site/content';
 import { pageMeta } from '@/site/seo';
 import { nis, t } from '@/site/dict';
 
-type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ cat?: string; view?: string }> };
+type Props = { params: Promise<{ lang: string }>; searchParams: Promise<{ cat?: string; view?: string; at?: string }> };
 
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 
 export default async function Gallery({ params, searchParams }: Props) {
   const lang = (await params).lang as Lang;
-  const { cat, view } = await searchParams;
+  const { cat, view, at } = await searchParams;
   const d = t(lang).gallery;
   const [artworks, categories] = await Promise.all([getArtworks(), getCategories()]);
   // Only categories that have paintings are offered, so no filter leads to an empty wall.
@@ -33,6 +33,9 @@ export default async function Gallery({ params, searchParams }: Props) {
     const cm = t(lang).art.cm;
     const works = hung.map((a) => {
       return {
+        id: a.id,
+        slug: a.slug,
+        was: a.salePrice ? nis(a.price) : null,
         href: `/${lang}/art/${a.slug}`,
         title: pick(a.title, lang),
         meta: a.dimensions ? `${a.dimensions} ${cm}` : '',
@@ -42,11 +45,19 @@ export default async function Gallery({ params, searchParams }: Props) {
         image: `/_next/image?url=${encodeURIComponent(a.museumImage!.url)}&w=1080&q=75`,
       };
     });
-    return <MuseumView lang={lang} works={works} title={d.title} gridHref={gridHref} museumHref={museumHref} />;
+    // The same category chips as the grid, for the categories that have something hanging.
+    const inMuseum = artworks.filter((a) => a.museumImage);
+    const chips = [
+      { label: d.all, href: `/${lang}/gallery?view=museum`, on: !cat },
+      ...used.filter((c) => inMuseum.some((a) => a.category === c.id)).map((c) => ({ label: pick(c.name, lang), href: `/${lang}/gallery?view=museum&cat=${c.id}`, on: cat === c.id })),
+    ];
+    // key: a different filter is a different walk, started afresh.
+    return <MuseumView key={cat ?? 'all'} lang={lang} works={works} title={d.title} gridHref={gridHref} museumHref={museumHref} chips={chips} at={at} />;
   }
 
   return (
     <div className="oh-deco">
+      <GridTransition />
       <Splash v="b" at="top" />
       <div className="wrap pb-[clamp(20px,3vw,40px)] pt-[clamp(36px,5vw,72px)]">
         <span className="eyebrow">{d.eyebrow}</span>
@@ -63,7 +74,7 @@ export default async function Gallery({ params, searchParams }: Props) {
         </div>
         {shown.length ? (
           <div className="grid grid-cols-2 gap-x-[clamp(16px,2.2vw,36px)] gap-y-12 lg:grid-cols-3">
-            {shown.map((a) => <ArtCard key={a.id} a={a} lang={lang} categories={categories} />)}
+            {shown.map((a) => <ArtCard key={a.id} a={a} lang={lang} categories={categories} morph />)}
           </div>
         ) : (
           <p className="text-mute">{d.none}</p>
