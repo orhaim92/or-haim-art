@@ -42,6 +42,43 @@ export function NavLinks({ lang, mobile }: { lang: Lang; mobile?: boolean }) {
   );
 }
 
+/** Phones and tablets: a menu button in the header that opens the page links under it. */
+export function MobileMenu({ lang }: { lang: Lang }) {
+  const path = usePathname() || '';
+  const d = t(lang).nav;
+  const [open, setOpen] = useState(false);
+  const links: [string, string][] = [['gallery', d.gallery], ['commission', d.commission], ['about', d.about], ['faq', d.faq]];
+  useEffect(() => setOpen(false), [path]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+  return (
+    <div className="lg:hidden">
+      <button type="button" aria-label={open ? d.closeMenu : d.menu} aria-expanded={open} aria-controls="oh-menu" onClick={() => setOpen(!open)} className="grid h-[46px] w-[46px] place-items-center text-ink">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+          {open ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+        </svg>
+      </button>
+      {open && <div className="fixed inset-0 top-[var(--hdr)] z-[-1] bg-black/60" onClick={() => setOpen(false)} />}
+      <nav id="oh-menu" aria-label="Main" hidden={!open} className="absolute inset-x-0 top-full border-b border-line bg-wall">
+        <div className="wrap grid py-2">
+          {links.map(([slug, label]) => {
+            const on = path.startsWith(`/${lang}/${slug}`) || (slug === 'gallery' && path.startsWith(`/${lang}/art/`));
+            return (
+              <Link key={slug} href={`/${lang}/${slug}`} onClick={() => setOpen(false)} aria-current={on ? 'page' : undefined} className={`flex min-h-[54px] items-center border-s-2 ps-4 text-[19px] font-medium ${on ? 'border-gold' : 'border-transparent'}`}>
+                {label}
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
+  );
+}
+
 export interface HeroSlide { id: string; media: Media; focalX: number; focalY: number }
 
 /** The opening images, one at a time. Each keeps the focal point chosen in the admin. */

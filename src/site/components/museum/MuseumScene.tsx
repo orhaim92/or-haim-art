@@ -360,12 +360,15 @@ export default function MuseumScene({ works, lang, d, soldText, onOpen, onUnavai
       vel = 0;
       const theta = s.idx * STEP;
       const half = (camera.fov * Math.PI) / 360;
-      const dist = clamp(Math.max(s.h / 2 / Math.tan(half), s.w / 2 / (Math.tan(half) * camera.aspect)) * (portrait ? 1.5 : 1.32), 1.5, R_OUT - R_IN - 0.5);
+      // On a phone the title sits over the top of the view and the info panel over the bottom:
+      // stand far enough back for the whole painting to fit in the free band between them.
+      const free = portrait ? clamp((el.clientHeight - 130 - 150) / el.clientHeight, 0.4, 1) : 1;
+      const dist = clamp(Math.max(s.h / 2 / Math.tan(half) / free, s.w / 2 / (Math.tan(half) * camera.aspect)) * (portrait ? 1.12 : 1.32), 1.5, R_OUT - R_IN - 0.5);
       const r = R_OUT - 0.07 - dist;
       focus = {
         idx: s.idx,
         pos: new Vector3(Math.sin(theta) * r, ART_Y, Math.cos(theta) * r),
-        look: new Vector3(Math.sin(theta) * R_OUT, portrait ? ART_Y - 0.12 : ART_Y, Math.cos(theta) * R_OUT),
+        look: new Vector3(Math.sin(theta) * R_OUT, ART_Y, Math.cos(theta) * R_OUT),
       };
       lastFocus = focus;
       target = theta - VIEW;
@@ -608,14 +611,14 @@ export default function MuseumScene({ works, lang, d, soldText, onOpen, onUnavai
 
       <div className={`absolute inset-x-0 bottom-0 z-[2] flex items-end justify-end gap-4 p-4 transition-opacity duration-700 sm:p-6 ${ready ? 'opacity-100' : 'opacity-0'} pointer-events-none`}>
         {work ? (
-          <div className="pointer-events-auto flex max-w-full flex-wrap items-center gap-x-5 gap-y-3 border border-line bg-wall/85 px-5 py-4 backdrop-blur max-sm:w-full" aria-live="polite">
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-[18px] font-semibold leading-snug">{work.title}</div>
+          <div className="pointer-events-auto flex max-w-full flex-col gap-x-5 gap-y-2.5 border border-line bg-wall/85 px-4 py-3 backdrop-blur max-sm:w-full sm:flex-row sm:items-center sm:px-5 sm:py-4" aria-live="polite">
+            <div className="min-w-0 sm:flex-1">
+              <div className="text-[17px] font-semibold leading-snug sm:text-[18px]">{work.title}</div>
               <div className="text-[15px] text-mute">{[work.meta, work.sold ? soldText : work.price].filter(Boolean).join(' · ')}</div>
             </div>
             <div className="flex gap-2">
-              <button type="button" onClick={() => api.current.leave()} className="inline-flex min-h-[46px] items-center border-[1.5px] border-line px-4 font-semibold hover:border-ink">{d.back}</button>
-              <button type="button" onClick={() => onOpen(work.href)} className="inline-flex min-h-[46px] items-center border-[1.5px] border-ink bg-ink px-4 font-semibold text-wall">{d.open}</button>
+              <button type="button" onClick={() => api.current.leave()} className="inline-flex min-h-[38px] items-center border-[1.5px] border-line px-3.5 text-[15px] font-semibold hover:border-ink sm:min-h-[46px] sm:px-4 sm:text-base">{d.back}</button>
+              <button type="button" onClick={() => onOpen(work.href)} className="inline-flex min-h-[38px] items-center border-[1.5px] border-ink bg-ink px-3.5 text-[15px] font-semibold text-wall sm:min-h-[46px] sm:px-4 sm:text-base">{d.open}</button>
             </div>
           </div>
         ) : (

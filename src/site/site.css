@@ -21,7 +21,7 @@ body:has(.site) {
   --font-serif: var(--font-heebo), Arial, sans-serif;
   --font-sans: var(--font-heebo), Arial, sans-serif;
 
-  --hdr: 98px;
+  --hdr: 57px;
   --gutter: max(20px, env(safe-area-inset-left, 0px));
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
 

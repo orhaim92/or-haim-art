@@ -5,7 +5,7 @@ import { pick, type Lang } from '@/core/content/types';
 import { type Artwork, type Category, type Settings, cost, mainImage } from '../content';
 import { nis, t, waLink } from '../dict';
 import { CartButton } from './Cart';
-import { LangSwitch, NavLinks, Newsletter } from './client';
+import { LangSwitch, MobileMenu, NavLinks, Newsletter } from './client';
 
 export function SiteHeader({ lang, settings }: { lang: Lang; settings: Settings }) {
   return (
@@ -19,9 +19,9 @@ export function SiteHeader({ lang, settings }: { lang: Lang; settings: Settings 
         <div className="flex items-center gap-1">
           <LangSwitch lang={lang} />
           <CartButton lang={lang} />
+          <MobileMenu lang={lang} />
         </div>
       </div>
-      <NavLinks lang={lang} mobile />
     </header>
   );
 }

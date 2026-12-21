@@ -2,7 +2,7 @@ import type { Lang } from '@/core/content/types';
 
 /** Fixed interface wording. Everything the owner edits lives in the admin, not here. */
 const he = {
-  nav: { gallery: 'גלריה', commission: 'ציור בהזמנה', about: 'הסיפור שלי', faq: 'שאלות נפוצות' },
+  nav: { gallery: 'גלריה', commission: 'ציור בהזמנה', about: 'הסיפור שלי', faq: 'שאלות נפוצות', menu: 'תפריט', closeMenu: 'סגירת התפריט' },
   cart: {
     button: 'הסל שלי', title: 'הסל שלי', close: 'סגירת הסל', empty: 'הסל ריק. בחרו ציור מהגלריה והוא יחכה לכם כאן.',
     remove: 'להסיר מהסל', total: 'סה״כ', name: 'שם מלא', phone: 'טלפון', note: 'הערה (לא חובה)',
@@ -66,7 +66,7 @@ const he = {
 };
 
 const en: typeof he = {
-  nav: { gallery: 'Gallery', commission: 'Commissions', about: 'My story', faq: 'FAQ' },
+  nav: { gallery: 'Gallery', commission: 'Commissions', about: 'My story', faq: 'FAQ', menu: 'Menu', closeMenu: 'Close menu' },
   cart: {
     button: 'My cart', title: 'My cart', close: 'Close cart', empty: 'Your cart is empty. Pick a painting from the gallery and it will wait for you here.',
     remove: 'Remove', total: 'Total', name: 'Full name', phone: 'Phone', note: 'Note (optional)',

@@ -55,9 +55,13 @@ export function CartProvider({ catalog, children }: { catalog: CartItem[]; child
 export function CartButton({ lang }: { lang: Lang }) {
   const { items, setOpen } = useCart();
   return (
-    <button type="button" onClick={() => setOpen(true)} className="inline-flex min-h-[46px] items-center gap-2 whitespace-nowrap border-[1.5px] border-ink px-3 font-bold sm:gap-2.5 sm:px-5">
-      {t(lang).cart.button}
-      <span className="grid h-6 min-w-6 place-items-center rounded-full bg-gold text-[13px] text-black">{items.length}</span>
+    <button type="button" onClick={() => setOpen(true)} aria-label={`${t(lang).cart.button} (${items.length})`} title={t(lang).cart.button} className="relative grid h-[46px] w-[46px] place-items-center text-ink hover:text-white">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M2.5 3.5h2.6l2.3 11.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2l1.5-7.3H6" />
+        <circle cx="9.5" cy="19.8" r="1.3" />
+        <circle cx="17.5" cy="19.8" r="1.3" />
+      </svg>
+      {items.length > 0 && <span aria-hidden="true" className="absolute end-0 top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-gold px-1 text-[12px] font-bold text-black">{items.length}</span>}
     </button>
   );
 }
