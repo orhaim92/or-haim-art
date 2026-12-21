@@ -26,7 +26,15 @@ const he = {
     stars: 'דירוג', star: (n: number) => `${n} מתוך 5 כוכבים`, name: 'השם שלכם', body: 'מה תרצו לספר?', send: 'שליחת ביקורת', sending: 'שולח…',
     done: 'תודה! הביקורת התקבלה ותופיע באתר אחרי אישור.', needName: 'כתבו את השם שלכם.', needText: 'כתבו כמה מילים על הציור.', needRating: 'בחרו דירוג בכוכבים.', failed: 'הביקורת לא נשמרה. נסו שוב בעוד רגע.', preview: 'זו תצוגה מקומית בלי מסד נתונים, ולכן הביקורת לא נשמרה. באתר החי היא תישמר.',
   },
-  gallery: { eyebrow: 'גלריה', title: 'כל היצירות', text: 'ציורי אקריליק מקוריים על קנבס. מכל ציור יש אחד בלבד.', all: 'הכול', none: 'אין כרגע ציורים בקטגוריה הזו.' },
+  gallery: { eyebrow: 'גלריה', title: 'כל היצירות', text: 'ציורי אקריליק מקוריים על קנבס. מכל ציור יש אחד בלבד.', all: 'הכול', none: 'אין כרגע ציורים בקטגוריה הזו.' ,
+    museum: {
+      view: 'תצוגה', grid: 'גלריה', museum: 'מוזיאון', eyebrow: 'סיור במוזיאון', loading: 'נכנסים למוזיאון…',
+      prev: 'לציור הקודם', next: 'לציור הבא', closer: 'להתקרב', open: 'לעמוד הציור', back: 'חזרה',
+      hint: ['גלגלו או גררו כדי ללכת לאורך הקיר', 'לחצו על ציור כדי להתקרב'],
+      hintTouch: ['החליקו הצידה כדי ללכת לאורך הקיר', 'הקישו על ציור כדי להתקרב'],
+      list: 'כל הציורים במוזיאון',
+    },
+  },
   art: {
     back: 'חזרה לגלריה', cm: 'ס״מ', medium: 'אקריליק על קנבס · ציור מקורי, יחיד', sold: 'הציור נמכר', sale: 'מבצע', soldFlag: 'נמכר',
     add: 'הוספה לסל', inCart: 'הציור בסל שלכם', similar: 'להזמין ציור דומה', ask: 'לשאול על הציור בוואטסאפ', prints: 'אפשר להזמין הדפס של הציור. כתבו לי בוואטסאפ.',
@@ -81,7 +89,15 @@ const en: typeof he = {
     stars: 'Rating', star: (n: number) => `${n} out of 5 stars`, name: 'Your name', body: 'What would you like to share?', send: 'Send review', sending: 'Sending…',
     done: 'Thank you! Your review was received and will appear after approval.', needName: 'Please enter your name.', needText: 'Please write a few words about the painting.', needRating: 'Please choose a star rating.', failed: 'The review was not saved. Try again in a moment.', preview: 'This is a local preview with no database, so the review was not saved. On the live site it will be.',
   },
-  gallery: { eyebrow: 'Gallery', title: 'All works', text: 'Original acrylic paintings on canvas. There is only one of each.', all: 'All', none: 'No paintings in this category right now.' },
+  gallery: { eyebrow: 'Gallery', title: 'All works', text: 'Original acrylic paintings on canvas. There is only one of each.', all: 'All', none: 'No paintings in this category right now.' ,
+    museum: {
+      view: 'View', grid: 'Grid', museum: 'Museum', eyebrow: 'Museum walk', loading: 'Entering the museum…',
+      prev: 'Previous painting', next: 'Next painting', closer: 'Look closer', open: 'View painting', back: 'Back',
+      hint: ['Scroll or drag to walk along the wall', 'Click a painting to look closer'],
+      hintTouch: ['Swipe sideways to walk along the wall', 'Tap a painting to look closer'],
+      list: 'All paintings in the museum',
+    },
+  },
   art: {
     back: 'Back to the gallery', cm: 'cm', medium: 'Acrylic on canvas · original, one of a kind', sold: 'This painting is sold', sale: 'Sale', soldFlag: 'Sold',
     add: 'Add to cart', inCart: 'In your cart', similar: 'Commission a similar painting', ask: 'Ask about this painting on WhatsApp', prints: 'Prints of this painting can be ordered. Write to me on WhatsApp.',

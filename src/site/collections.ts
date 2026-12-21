@@ -25,6 +25,7 @@ export const collections: Collection[] = [
     defaults: { originalAvailable: true, printsAvailable: false, featured: false, hidden: true, media: [], year: new Date().getFullYear() },
     fields: [
       { name: 'media', label: 'תמונות וסרטונים', type: 'medialist', help: 'הראשונה היא זו שמופיעה בגלריה. אפשר להעלות תמונות וסרטונים (mp4, webm, mov).', group: 'מדיה' },
+      { name: 'museumImage', label: 'תמונה למוזיאון', type: 'media', accept: 'image', help: 'הציור לבדו, חתוך עד הקצוות, בלי קיר ובלי רהיטים. רק ציור שיש לו תמונה כזו מוצג בתצוגת המוזיאון שבגלריה.', group: 'מדיה' },
       { name: 'title', label: 'שם הציור', type: 'ltext', required: true, group: 'פרטי הציור' },
       { name: 'description', label: 'תיאור הציור', type: 'ltextarea', group: 'פרטי הציור' },
       { name: 'category', label: 'קטגוריה', type: 'ref', ref: 'categories', group: 'פרטי הציור' },

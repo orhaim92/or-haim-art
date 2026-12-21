@@ -72,7 +72,11 @@
           "url": "https://bv5xsq9cd3i59et9.public.blob.vercel-storage.com/art/tree-2-jjn6Nc5nQk5G6X1R0KQhYBggc5wPpj.jpg",
           "type": "image"
         }
-      ]
+      ],
+      "museumImage": {
+        "url": "https://bv5xsq9cd3i59et9.public.blob.vercel-storage.com/art/museum/tree-OKGrXrYUplvl9mK9WJzW6Tqa0CATTp.jpg",
+        "type": "image"
+      }
     },
     {
       "slug": "crown",
@@ -102,7 +106,11 @@
           "url": "https://bv5xsq9cd3i59et9.public.blob.vercel-storage.com/art/crown-2-anXtgjcTKtLq9HMtau8JX1WYTUE8u9.jpg",
           "type": "image"
         }
-      ]
+      ],
+      "museumImage": {
+        "url": "https://bv5xsq9cd3i59et9.public.blob.vercel-storage.com/art/museum/crown-DpeisOpIdpX8uxAVBdZuVirOAaaO20.jpg",
+        "type": "image"
+      }
     },
     {
       "slug": "souls",
@@ -132,7 +140,11 @@
           "url": "https://bv5xsq9cd3i59et9.public.blob.vercel-storage.com/art/video/souls-5WAdVbjAKx32wnSOvc4rW2n2OweT3I.mp4",
           "type": "video"
         }
-      ]
+      ],
+      "museumImage": {
+        "url": "https://bv5xsq9cd3i59et9.public.blob.vercel-storage.com/art/museum/souls-RMlzFwRwQDdR4fmVaPhmxgwzzrQul0.jpg",
+        "type": "image"
+      }
     },
     {
       "slug": "journey",
@@ -162,7 +174,11 @@
           "url": "https://bv5xsq9cd3i59et9.public.blob.vercel-storage.com/art/journey-2-j2MS2V2VBGJGEd9hhZHBp2yRwW5Vxf.jpg",
           "type": "image"
         }
-      ]
+      ],
+      "museumImage": {
+        "url": "https://bv5xsq9cd3i59et9.public.blob.vercel-storage.com/art/museum/journey-LSBtSeYqP4LbiSgizte8e2d4jd1xVn.jpg",
+        "type": "image"
+      }
     },
     {
       "slug": "seasons",
@@ -192,7 +208,11 @@
           "url": "https://bv5xsq9cd3i59et9.public.blob.vercel-storage.com/art/seasons-2-WT1q8hZMUWwpP5ZgE1xvCQ8PL2wrtK.jpg",
           "type": "image"
         }
-      ]
+      ],
+      "museumImage": {
+        "url": "https://bv5xsq9cd3i59et9.public.blob.vercel-storage.com/art/museum/seasons-YjSFKduUZpu0tCbjgA2Lp4ameQIOu4.jpg",
+        "type": "image"
+      }
     },
     {
       "slug": "breaking",
@@ -218,7 +238,11 @@
           "url": "https://bv5xsq9cd3i59et9.public.blob.vercel-storage.com/art/breaking-1-UEW9RpryRHkITWSd8s8CADUwVu3oTM.jpg",
           "type": "image"
         }
-      ]
+      ],
+      "museumImage": {
+        "url": "https://bv5xsq9cd3i59et9.public.blob.vercel-storage.com/art/museum/breaking-XqmXUdY7kQTyR2yjfgM2sbIr0u7kPs.jpg",
+        "type": "image"
+      }
     },
     {
       "slug": "rock",
@@ -248,7 +272,11 @@
           "url": "https://bv5xsq9cd3i59et9.public.blob.vercel-storage.com/art/rock-2-3Vsuus1MEgbnjoi3H1GDs7khDXMvUK.jpg",
           "type": "image"
         }
-      ]
+      ],
+      "museumImage": {
+        "url": "https://bv5xsq9cd3i59et9.public.blob.vercel-storage.com/art/museum/rock-tfWyjLedRAOnlBRme5BlhQo9glvaSY.jpg",
+        "type": "image"
+      }
     },
     {
       "slug": "rav",
@@ -274,7 +302,11 @@
           "url": "https://bv5xsq9cd3i59et9.public.blob.vercel-storage.com/art/rav-1-YRKPRRXzQJEw16BvQVhFYcps6Re0gX.jpg",
           "type": "image"
         }
-      ]
+      ],
+      "museumImage": {
+        "url": "https://bv5xsq9cd3i59et9.public.blob.vercel-storage.com/art/museum/rav-fkjcFHmjjlztxHNUOlgSDSEe71qHEB.jpg",
+        "type": "image"
+      }
     },
     {
       "slug": "elephant",
@@ -300,7 +332,11 @@
           "url": "https://bv5xsq9cd3i59et9.public.blob.vercel-storage.com/art/elephant-1-LJHoSPIkCvAPFFayADRT3hgObYZF8D.jpg",
           "type": "image"
         }
-      ]
+      ],
+      "museumImage": {
+        "url": "https://bv5xsq9cd3i59et9.public.blob.vercel-storage.com/art/museum/elephant-YbNcOhLklkTdhYbJu3QtCikFNLhQ5y.jpg",
+        "type": "image"
+      }
     },
     {
       "slug": "gallop",
@@ -330,7 +366,11 @@
           "url": "https://bv5xsq9cd3i59et9.public.blob.vercel-storage.com/art/video/gallop-j0QLtL5T59vOCJLcEz8BeuhBNwuMEq.mp4",
           "type": "video"
         }
-      ]
+      ],
+      "museumImage": {
+        "url": "https://bv5xsq9cd3i59et9.public.blob.vercel-storage.com/art/museum/gallop-RwxghxGot3dVg6pWKV2yCYnH8oU7jx.jpg",
+        "type": "image"
+      }
     },
     {
       "slug": "lion",
@@ -356,7 +396,11 @@
           "url": "https://bv5xsq9cd3i59et9.public.blob.vercel-storage.com/art/lion-1-dgwf4Rqr7MNKVFmM16NI9oDvuedWv2.jpg",
           "type": "image"
         }
-      ]
+      ],
+      "museumImage": {
+        "url": "https://bv5xsq9cd3i59et9.public.blob.vercel-storage.com/art/museum/lion-OHsVT4JzZil1gU3gqidLly88wwHJnk.jpg",
+        "type": "image"
+      }
     },
     {
       "slug": "parrot",
@@ -386,7 +430,11 @@
           "url": "https://bv5xsq9cd3i59et9.public.blob.vercel-storage.com/art/parrot-2-PtEvVjJqz4SwkPFOyCc551GFpA8gzX.jpg",
           "type": "image"
         }
-      ]
+      ],
+      "museumImage": {
+        "url": "https://bv5xsq9cd3i59et9.public.blob.vercel-storage.com/art/museum/parrot-NuNRodPLr14Drv2PpjxCWIkgg1302i.jpg",
+        "type": "image"
+      }
     },
     {
       "slug": "royal",
@@ -416,7 +464,11 @@
           "url": "https://bv5xsq9cd3i59et9.public.blob.vercel-storage.com/art/royal-2-X4wlO1hkKqB9FuHkjUXWfVJCIT0Idq.jpg",
           "type": "image"
         }
-      ]
+      ],
+      "museumImage": {
+        "url": "https://bv5xsq9cd3i59et9.public.blob.vercel-storage.com/art/museum/royal-8RMQDXEN47doIsovezZhic8Soceubm.jpg",
+        "type": "image"
+      }
     },
     {
       "slug": "four",
@@ -446,7 +498,11 @@
           "url": "https://bv5xsq9cd3i59et9.public.blob.vercel-storage.com/art/four-2-QAFWmWpugg0cp4k0qCIoitfgCSeXNw.jpg",
           "type": "image"
         }
-      ]
+      ],
+      "museumImage": {
+        "url": "https://bv5xsq9cd3i59et9.public.blob.vercel-storage.com/art/museum/four-NFq65FmRQgMpalNPIJhqgOj1UM7xH0.jpg",
+        "type": "image"
+      }
     },
     {
       "slug": "city",
@@ -480,7 +536,11 @@
           "url": "https://bv5xsq9cd3i59et9.public.blob.vercel-storage.com/art/city-3-seDDS5ozuXPNGEJcZvaHY2391knY9f.jpg",
           "type": "image"
         }
-      ]
+      ],
+      "museumImage": {
+        "url": "https://bv5xsq9cd3i59et9.public.blob.vercel-storage.com/art/museum/city-l25SkxNkB6mk4a6GpRvv5Srmdk8CNH.webp",
+        "type": "image"
+      }
     }
   ],
   "hero": [

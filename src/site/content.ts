@@ -18,6 +18,8 @@ export interface Artwork {
   featured: boolean;
   hidden: boolean;
   media: Media[];
+  /** The painting alone, cut to its edges. Only paintings that have one hang in the museum view. */
+  museumImage: Media | null;
 }
 export interface Category { id: string; name: Localized }
 export interface Hero { id: string; media: Media; focalX: number; focalY: number }
@@ -53,6 +55,7 @@ export async function getArtworks(includeHidden = false): Promise<Artwork[]> {
       featured: !!e.data.featured,
       hidden: !!e.data.hidden,
       media: (e.data.media ?? []) as Media[],
+      museumImage: e.data.museumImage?.url ? (e.data.museumImage as Media) : null,
     }))
     .filter((a) => includeHidden || !a.hidden);
 }
