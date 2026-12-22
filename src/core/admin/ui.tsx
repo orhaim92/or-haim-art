@@ -183,10 +183,12 @@ function Uploader({ onDone, imageOnly, multiple, ready, label }: { onDone: (m: M
 /* -------------------------------------------------------------------- form */
 
 type Data = Record<string, unknown>;
+/** One entry of another collection, offered as a choice in a 'ref' or 'reflist' field. */
+export type RefOption = { value: string; label: string; thumb?: Media; note?: string };
 
 export function EntryForm(p: {
   collection: string; singular: string; id: string | null; singleton: boolean; fields: Field[];
-  refOptions: Record<string, { value: string; label: string }[]>; initial: Data; storageReady: boolean; canDelete: boolean;
+  refOptions: Record<string, RefOption[]>; initial: Data; storageReady: boolean; canDelete: boolean;
 }) {
   const router = useRouter();
   const toast = useToast();
@@ -294,6 +296,42 @@ export function EntryForm(p: {
             {m?.type === 'video' && <video src={m.url} controls muted className="max-w-[640px] rounded-xl" />}
             {m?.type === 'image' && <p className="text-[15px] text-mute">לחצו על התמונה במקום שצריך להישאר במרכז. הנקודה האדומה מסמנת אותו ({x}% / {y}%).</p>}
             <Uploader ready={p.storageReady} imageOnly={f.accept === 'image'} label={m ? 'החלפה' : f.accept === 'image' ? 'העלאת תמונה' : 'העלאת תמונה או סרטון'} onDone={(ms) => set(f.name, ms[0])} />
+          </div>
+        );
+      }
+      case 'reflist': {
+        const options = p.refOptions[f.name] ?? [];
+        const chosen = ((Array.isArray(v) ? v : []) as string[]).map((x) => options.find((o) => o.value === x)).filter((o): o is RefOption => !!o);
+        const ids = chosen.map((o) => o.value);
+        const rest = options.filter((o) => !ids.includes(o.value));
+        const full = !!f.max && chosen.length >= f.max;
+        const swap = (i: number, j: number) => { const next = [...ids]; [next[i], next[j]] = [next[j], next[i]]; set(f.name, next); };
+        const small = 'min-h-[44px] min-w-[44px] rounded-lg border border-line bg-white px-3 text-sm font-semibold disabled:opacity-40';
+        return (
+          <div className="grid gap-3">
+            {chosen.length === 0 && <p className="rounded-xl bg-mat px-4 py-3 text-mute">עדיין לא נבחר כלום. בחרו מהרשימה שלמטה.</p>}
+            {chosen.map((o, i) => (
+              <div key={o.value} className="flex flex-wrap items-center gap-3 rounded-xl border border-line p-2.5">
+                <Thumb m={o.thumb} size={56} />
+                <div className="min-w-0 flex-1">
+                  <b className="block">{i + 1}. {o.label}</b>
+                  {o.note && <span className="text-[15px] text-sale">{o.note}</span>}
+                </div>
+                <div className="flex gap-1.5">
+                  <button type="button" className={small} disabled={i === 0} aria-label="להעלות מקום אחד" onClick={() => swap(i, i - 1)}>↑</button>
+                  <button type="button" className={small} disabled={i === chosen.length - 1} aria-label="להוריד מקום אחד" onClick={() => swap(i, i + 1)}>↓</button>
+                  <button type="button" className={small} onClick={() => set(f.name, ids.filter((x) => x !== o.value))}>הסרה</button>
+                </div>
+              </div>
+            ))}
+            {full ? (
+              <p className="text-[15px] text-mute">הרשימה מלאה ({f.max}). כדי להוסיף אחר, הסירו אחד קודם.</p>
+            ) : rest.length > 0 && (
+              <select id={id} className={input} value="" onChange={(e) => e.target.value && set(f.name, [...ids, e.target.value])}>
+                <option value="">+ הוספה לרשימה…</option>
+                {rest.map((o) => <option key={o.value} value={o.value}>{o.label}{o.note ? ` (${o.note})` : ''}</option>)}
+              </select>
+            )}
           </div>
         );
       }

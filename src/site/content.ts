@@ -60,6 +60,16 @@ export async function getArtworks(includeHidden = false): Promise<Artwork[]> {
     .filter((a) => includeHidden || !a.hidden);
 }
 
+/**
+ * The paintings on the home page: the list chosen in the admin, in its order. Until that list
+ * is saved for the first time, the paintings that carried the old "show on home page" switch.
+ */
+export async function getHomeArtworks(all: Artwork[]): Promise<Artwork[]> {
+  const ids = (await single<any>('home')).data.artworks;
+  if (!Array.isArray(ids)) return all.filter((a) => a.featured).slice(0, 4);
+  return ids.map((id) => all.find((a) => a.id === id)).filter((a): a is Artwork => !!a).slice(0, 4);
+}
+
 export async function getArtwork(slug: string): Promise<Artwork | undefined> {
   return (await getArtworks()).find((a) => a.slug === slug);
 }

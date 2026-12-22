@@ -22,7 +22,7 @@ export const collections: Collection[] = [
     emptyText: 'עדיין אין ציורים. הוסיפו את הראשון.',
     sortable: true,
     newestFirst: true,
-    defaults: { originalAvailable: true, printsAvailable: false, featured: false, hidden: true, media: [], year: new Date().getFullYear() },
+    defaults: { originalAvailable: true, printsAvailable: false, hidden: true, media: [], year: new Date().getFullYear() },
     fields: [
       { name: 'media', label: 'תמונות וסרטונים', type: 'medialist', help: 'הראשונה היא זו שמופיעה בגלריה. אפשר להעלות תמונות וסרטונים (mp4, webm, mov).', group: 'מדיה' },
       { name: 'museumImage', label: 'תמונה למוזיאון', type: 'media', accept: 'image', help: 'הציור לבדו, חתוך עד הקצוות, בלי קיר ובלי רהיטים. רק ציור שיש לו תמונה כזו מוצג בתצוגת המוזיאון שבגלריה.', group: 'מדיה' },
@@ -36,7 +36,6 @@ export const collections: Collection[] = [
       { name: 'salePrice', label: 'מחיר מבצע', type: 'number', help: 'להשאיר ריק אם אין מבצע.', group: 'מחיר ומלאי' },
       { name: 'originalAvailable', label: 'המקור זמין למכירה', type: 'boolean', help: 'כבו כשהציור נמכר.', group: 'מחיר ומלאי' },
       { name: 'printsAvailable', label: 'אפשר להזמין הדפסים', type: 'boolean', group: 'מחיר ומלאי' },
-      { name: 'featured', label: 'להציג בעמוד הבית', type: 'boolean', group: 'תצוגה באתר' },
       { name: 'hidden', label: 'להסתיר מהאתר', type: 'boolean', group: 'תצוגה באתר' },
     ],
     title: (d) => he(d.title) || 'ציור בלי שם',
@@ -51,7 +50,19 @@ export const collections: Collection[] = [
       ...(d.salePrice ? [{ text: 'מבצע', tone: 'gold' as const }] : []),
       ...(d.hidden ? [{ text: 'מוסתר', tone: 'gray' as const }] : []),
     ],
-    quick: ['originalAvailable', 'featured', 'hidden'],
+    quick: ['originalAvailable', 'hidden'],
+  },
+  {
+    key: 'home',
+    label: 'ציורים בעמוד הבית',
+    singular: 'עמוד הבית',
+    description: 'הציורים שמופיעים בעמוד הבית, מתחת לסרטון הפתיחה. בוחרים עד ארבעה ומסדרים אותם.',
+    emptyText: '',
+    singleton: true,
+    fields: [
+      { name: 'artworks', label: 'הציורים שמוצגים', type: 'reflist', ref: 'artworks', max: 4, help: 'הראשון ברשימה מופיע ראשון. ציור שמוסתר מהאתר לא יוצג גם אם הוא ברשימה.' },
+    ],
+    title: () => 'ציורים בעמוד הבית',
   },
   {
     key: 'orders',

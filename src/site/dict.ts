@@ -15,7 +15,7 @@ const he = {
     // Short lines that appear one at a time while the opening film plays.
     film: ['כל ציור מתחיל בתנועה אחת של מכחול.', 'מכל ציור יש רק אחד. אולי הוא מחכה בדיוק לקיר שלכם.', 'ציור מקורי משנה את כל החדר.'],
     toGallery: 'לגלריה', toCommission: 'להזמין ציור אישי', featuredEyebrow: 'יצירות נבחרות', featuredTitle: 'ציור אחד משנה חדר שלם.',
-    all: (n: number) => `לכל ${n} היצירות`, commissionEyebrow: 'ציור בהזמנה אישית', commissionCta: 'איך זה עובד',
+    all: 'לכל היצירות', commissionEyebrow: 'ציור בהזמנה אישית', commissionCta: 'איך זה עובד',
     homesEyebrow: 'בבתים שלכם', homesTitle: 'ככה זה נראה אצלכם.', homesText: 'תמונות שלקוחות שלחו אחרי שתלו את הציור.',
     reviewsEyebrow: 'לקוחות מספרים', reviewsTitle: 'מה אומרים מי שכבר תלו.',
     aboutEyebrow: 'מי אני', aboutTitle: 'נעים להכיר, אני אור.', aboutMore: 'לסיפור המלא',
@@ -78,7 +78,7 @@ const en: typeof he = {
   home: {
     film: ['Every painting starts with a single stroke.', 'There is only one of each painting. Maybe this one is waiting for your wall.', 'An original painting changes the whole room.'],
     toGallery: 'View the gallery', toCommission: 'Commission a painting', featuredEyebrow: 'Selected works', featuredTitle: 'One painting changes a whole room.',
-    all: (n: number) => `All ${n} works`, commissionEyebrow: 'Custom commissions', commissionCta: 'How it works',
+    all: 'All works', commissionEyebrow: 'Custom commissions', commissionCta: 'How it works',
     homesEyebrow: 'In your homes', homesTitle: 'How it looks in your home.', homesText: 'Photos customers sent after hanging their painting.',
     reviewsEyebrow: 'Customers say', reviewsTitle: 'From people who already hung one.',
     aboutEyebrow: 'About me', aboutTitle: "Nice to meet you, I'm Or.", aboutMore: 'Read the full story',

@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { refOptionsFor } from '@/core/admin/refs';
 import { EntryForm, EntryList, type Row } from '@/core/admin/ui';
 import { list, single } from '@/core/content/store';
 import type { RefLookup } from '@/core/content/types';
@@ -22,7 +23,7 @@ export default async function CollectionPage({ params }: { params: Promise<{ col
     return (
       <>
         {head}
-        <EntryForm collection={key} singular={col.singular} id={entry.id === 'new' ? null : entry.id} singleton fields={col.fields} refOptions={{}} initial={entry.data} storageReady={storageReady} canDelete={false} />
+        <EntryForm collection={key} singular={col.singular} id={entry.id === 'new' ? null : entry.id} singleton fields={col.fields} refOptions={await refOptionsFor(col.fields)} initial={entry.data} storageReady={storageReady} canDelete={false} />
       </>
     );
   }

@@ -12,6 +12,7 @@ export type FieldType =
   | 'boolean'
   | 'select'
   | 'ref' // id of an entry in another collection
+  | 'reflist' // several entries of another collection, in a chosen order
   | 'ltext' // one line, Hebrew + English
   | 'ltextarea' // paragraph, Hebrew + English
   | 'media' // one image or video
@@ -27,6 +28,8 @@ export interface Field {
   required?: boolean;
   options?: { value: string; label: string }[];
   ref?: string;
+  /** The most entries a 'reflist' may hold. */
+  max?: number;
   /** 'image' restricts uploads to images. Default allows images and videos. */
   accept?: 'image';
   /** Fields with the same group sit under one heading in the form. */

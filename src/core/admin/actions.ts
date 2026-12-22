@@ -69,6 +69,12 @@ function clean(fields: Field[], input: Record<string, unknown>): { data: Record<
         data.focalY = Math.max(0, Math.min(100, Number(input.focalY ?? 50)));
         empty = !data[f.name];
         break;
+      case 'reflist': {
+        const ids = (Array.isArray(v) ? v : []).map((x) => str(x, 64)).filter((x) => /^[\w-]+$/.test(x));
+        data[f.name] = [...new Set(ids)].slice(0, f.max ?? 50);
+        empty = !(data[f.name] as string[]).length;
+        break;
+      }
       case 'medialist':
         data[f.name] = (Array.isArray(v) ? v : []).map(media).filter(Boolean);
         break;

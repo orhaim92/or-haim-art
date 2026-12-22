@@ -5,7 +5,7 @@ import { pick, type Lang } from '@/core/content/types';
 import { Carousel, ReviewForm } from '@/site/components/client';
 import { HeroFilm } from '@/site/components/HeroFilm';
 import { ArtCard, Splash, Stars } from '@/site/components/server';
-import { getArtworks, getCategories, getLifestyle, getReviews, getSettings } from '@/site/content';
+import { getArtworks, getCategories, getHomeArtworks, getLifestyle, getReviews, getSettings } from '@/site/content';
 import { t, waLink } from '@/site/dict';
 import { abs, jsonLd, pageMeta } from '@/site/seo';
 
@@ -26,7 +26,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const d = t(lang);
   const h = d.home;
   const [settings, artworks, categories, homes, reviews] = await Promise.all([getSettings(), getArtworks(), getCategories(), getLifestyle(), getReviews()]);
-  const featured = artworks.filter((a) => a.featured).slice(0, 4);
+  const featured = await getHomeArtworks(artworks);
   const tree = artworks.find((a) => a.slug === 'tree');
   const name = pick(settings.siteName, lang);
 
@@ -87,7 +87,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           <div className="wrap">
           <div className="oh-sec__head">
             <h2 className="serif">{h.featuredTitle}</h2>
-            <Link href={`/${lang}/gallery`} className="oh-link">{h.all(artworks.length)}</Link>
+            <Link href={`/${lang}/gallery`} className="oh-link">{h.all}</Link>
           </div>
           <div className="oh-works">
             {featured.map((a) => <ArtCard key={a.id} a={a} lang={lang} categories={categories} />)}
