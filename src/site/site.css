@@ -926,6 +926,12 @@ body:has(.site) {
   inset-inline-start: 18px;
   display: flex;
   align-items: center;
+  /* The hidden words still take up width, so only the photo and the badge catch taps. */
+  pointer-events: none;
+}
+.oh-wa__photo,
+.oh-wa__badge {
+  pointer-events: auto;
 }
 .oh-wa__photo {
   position: relative;
@@ -989,6 +995,7 @@ body:has(.site) {
 }
 @media (hover: hover) and (pointer: fine) {
   .oh-wa:hover .oh-wa__label {
+    pointer-events: auto;
     opacity: 1;
     translate: 0 0;
   }
