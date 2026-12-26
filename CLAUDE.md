@@ -79,6 +79,25 @@ collections in `src/site/collections.ts`; no migration is needed for new content
 - Next.js 16 differs from older versions: read `node_modules/next/dist/docs/` before using an
   API you have not used here yet (`proxy.ts` replaces middleware; `params` are Promises).
 
+## Security, accessibility and search (2026-12-27)
+
+- **Admin pages:** every page under `src/app/admin/(panel)/` calls `requireAdmin()` itself. The layout's
+  check is not enough: Next.js serves a page without its layout when asked with an `RSC` header, and
+  that is how orders were readable without a login until this date. Any new admin page must do the same.
+- `src/core/security/limit.ts` limits attempts per visitor (login, order, review, newsletter). It keeps its
+  rows in `entries` under the collection `_limits`. Public server actions assume nothing about their input.
+- `next.config.ts` sends the security headers. A new outside service (payments, analytics, a second
+  Blob store) must be added to the CSP there or the browser blocks it.
+- **Accessibility target:** SI 5568, level AA. Menu: `components/A11yMenu.tsx`, choices are attributes on
+  `<html>` (`a11y.ts`) styled at the end of `site.css`. Anything that moves asks `useCalm()` / `isCalm()`
+  from `components/calm.ts`, not `matchMedia`. The statement is `/[lang]/accessibility`: keep its lists
+  and date true when things change.
+- **Search:** each category has its own page, `/[lang]/gallery/[category]`, with wording in `seo.ts`
+  (`categoryCopy`); `?cat=` redirects there (the museum still uses it). A painting's `subject` says what
+  it shows in searchable words; `subjects.ts` is the fallback until the admin field is filled.
+  `/llms.txt` sums the shop up for AI assistants.
+- To test against a database, use a throwaway one: `.env.local` points at production.
+
 ## Not done yet (as of 2026-11-29)
 
 - 2026-11-29: `db:push` and `db:seed` ran against the Neon production database (content and

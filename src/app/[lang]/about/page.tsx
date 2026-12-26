@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { pick, type Lang } from '@/core/content/types';
 import { Splash } from '@/site/components/server';
 import { getSettings } from '@/site/content';
-import { pageMeta } from '@/site/seo';
+import { abs, jsonLd, pageMeta } from '@/site/seo';
 import { t } from '@/site/dict';
 
 
@@ -20,6 +20,22 @@ export default async function About({ params }: { params: Promise<{ lang: string
 
   return (
     <div className="oh-deco">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLd({
+          '@context': 'https://schema.org',
+          '@type': 'ProfilePage',
+          url: abs(`/${lang}/about`),
+          mainEntity: {
+            '@type': 'Person',
+            '@id': abs('/#artist'),
+            name: pick(s.siteName, lang),
+            description: pick(s.bio, lang),
+            image: s.storyMain ? abs(s.storyMain.url) : undefined,
+            sameAs: [s.instagram, s.facebook].filter(Boolean),
+          },
+        })}
+      />
       <Splash v="d" at="top" />
       <div className="wrap pb-[clamp(24px,3vw,44px)] pt-[clamp(36px,5vw,72px)]">
         <span className="eyebrow">{d.about.eyebrow}</span>
@@ -37,7 +53,7 @@ export default async function About({ params }: { params: Promise<{ lang: string
       {studio.length > 0 && (
         <div className="wrap grid gap-4 pt-[clamp(40px,6vw,88px)] sm:grid-cols-2">
           {studio.map((m) => (
-            <div key={m.url} className="relative aspect-[4/5] w-full"><Image src={m.url} alt="" fill sizes="(max-width: 640px) 100vw, 50vw" className="object-cover" /></div>
+            <div key={m.url} className="relative aspect-[4/5] w-full"><Image src={m.url} alt={lang === 'he' ? 'אור חיים סבג בסטודיו' : 'Or Haim Sabag in the studio'} fill sizes="(max-width: 640px) 100vw, 50vw" className="object-cover" /></div>
           ))}
         </div>
       )}

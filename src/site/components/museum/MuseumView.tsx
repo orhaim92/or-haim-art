@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect } from 'react';
 import type { Lang } from '@/core/content/types';
 import { t } from '../../dict';
+import { isCalm } from '../calm';
 import type { MuseumWork } from './MuseumScene';
 import { withTransition } from './transition';
 
@@ -34,7 +35,7 @@ export function GridTransition() {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const link = (e.target as Element | null)?.closest?.('a[data-art]') as HTMLAnchorElement | null;
       const frame = link?.querySelector('img')?.parentElement;
-      if (!link || !frame || !('startViewTransition' in document) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (!link || !frame || !('startViewTransition' in document) || isCalm()) return;
       e.preventDefault();
       frame.style.viewTransitionName = 'oh-art';
       withTransition(() => router.push(link.pathname));
@@ -72,8 +73,9 @@ export function MuseumView({ lang, works, title, gridHref, museumHref, chips, at
           </div>
         )}
       </div>
-      {/* The same paintings as ordinary links, for screen readers, keyboards and search engines. */}
-      <nav aria-label={d.list} className="sr-only">
+      {/* The same paintings as ordinary links, for screen readers, keyboards and search engines.
+          The list shows itself while keyboard focus is inside it. */}
+      <nav aria-label={d.list} className="oh-museum__list">
         <ul>
           {works.map((w) => (
             <li key={w.href}><Link href={w.href}>{[w.title, w.meta, w.price].filter(Boolean).join(', ')}</Link></li>

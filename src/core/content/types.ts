@@ -82,6 +82,7 @@ export interface Entry<T = Record<string, unknown>> {
   data: T;
   position: number;
   createdAt: string;
+  updatedAt: string;
 }
 
 export const pick = (v: Localized | undefined | null, lang: Lang): string =>

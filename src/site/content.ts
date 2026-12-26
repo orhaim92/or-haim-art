@@ -1,5 +1,6 @@
 import { list, single } from '@/core/content/store';
 import type { Localized, Media } from '@/core/content/types';
+import { SUBJECTS } from './subjects';
 
 /** Typed access to this shop's content. Pages read from here, never from the store directly. */
 
@@ -7,6 +8,8 @@ export interface Artwork {
   id: string;
   slug: string;
   title: Localized;
+  /** What the painting shows, in plain searchable words: "a lion painting". May be empty. */
+  subject: Localized;
   description: Localized;
   category: string;
   dimensions: string;
@@ -20,8 +23,9 @@ export interface Artwork {
   media: Media[];
   /** The painting alone, cut to its edges. Only paintings that have one hang in the museum view. */
   museumImage: Media | null;
+  updatedAt: string;
 }
-export interface Category { id: string; name: Localized }
+export interface Category { id: string; slug: string; name: Localized }
 export interface Hero { id: string; media: Media; focalX: number; focalY: number }
 export interface Lifestyle { id: string; image: Media; caption: Localized }
 export interface Review { id: string; name: string; text: Localized; rating: number; photo?: Media }
@@ -44,6 +48,7 @@ export async function getArtworks(includeHidden = false): Promise<Artwork[]> {
       id: e.id,
       slug: String(e.data.slug || e.id),
       title: e.data.title ?? { he: '', en: '' },
+      subject: e.data.subject?.he ? e.data.subject : (SUBJECTS[e.data.slug] ?? { he: '', en: '' }),
       description: e.data.description ?? { he: '', en: '' },
       category: String(e.data.category ?? ''),
       dimensions: String(e.data.dimensions ?? ''),
@@ -56,6 +61,7 @@ export async function getArtworks(includeHidden = false): Promise<Artwork[]> {
       hidden: !!e.data.hidden,
       media: (e.data.media ?? []) as Media[],
       museumImage: e.data.museumImage?.url ? (e.data.museumImage as Media) : null,
+      updatedAt: e.updatedAt,
     }))
     .filter((a) => includeHidden || !a.hidden);
 }
@@ -78,7 +84,13 @@ export const cost = (a: Pick<Artwork, 'price' | 'salePrice'>) => a.salePrice || 
 export const mainImage = (a: Pick<Artwork, 'media'>) => a.media.find((m) => m.type === 'image') ?? a.media[0];
 
 export async function getCategories(): Promise<Category[]> {
-  return (await list<any>('categories')).map((e) => ({ id: e.id, name: e.data.name }));
+  return (await list<any>('categories')).map((e) => ({ id: e.id, slug: String(e.data.slug || e.id), name: e.data.name }));
+}
+
+/** Only the categories that have paintings, so no link leads to an empty wall. */
+export async function getUsedCategories(): Promise<Category[]> {
+  const [categories, artworks] = await Promise.all([getCategories(), getArtworks()]);
+  return categories.filter((c) => artworks.some((a) => a.category === c.id || a.category === c.slug));
 }
 
 export async function getHero(): Promise<Hero[]> {

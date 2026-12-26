@@ -9,6 +9,7 @@ import {
 import type { Lang } from '@/core/content/types';
 import type { Dict } from '../../dict';
 import { useCart } from '../Cart';
+import { useCalm } from '../calm';
 import { withTransition } from './transition';
 
 /**
@@ -170,6 +171,7 @@ export default function MuseumScene({ works, lang, d, soldText, addText, inCartT
   const pill = useRef<HTMLDivElement>(null);
   const api = useRef<{ step: (n: number) => void; leave: () => void; open: () => void }>({ step: () => {}, leave: () => {}, open: () => {} });
   const cart = useCart();
+  const reduced = useCalm();
   const start = useRef(startAt);
   const [focused, setFocused] = useState<number | null>(null);
   const [ready, setReady] = useState(false);
@@ -189,7 +191,6 @@ export default function MuseumScene({ works, lang, d, soldText, addText, inCartT
       cb.current.onUnavailable();
       return;
     }
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const coarse = window.matchMedia('(pointer: coarse)').matches;
     setTouch(coarse);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -706,7 +707,7 @@ export default function MuseumScene({ works, lang, d, soldText, addText, inCartT
       canvas.remove();
       api.current = { step: () => {}, leave: () => {}, open: () => {} };
     };
-  }, [works, lang, d, soldText]);
+  }, [works, lang, d, soldText, reduced]);
 
   const work = focused === null ? null : works[focused];
   const round = 'grid h-12 w-12 place-items-center rounded-full border border-line bg-wall/80 text-ink backdrop-blur transition-colors hover:border-ink';

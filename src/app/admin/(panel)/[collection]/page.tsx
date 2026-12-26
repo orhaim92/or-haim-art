@@ -1,11 +1,14 @@
 import { notFound } from 'next/navigation';
 import { refOptionsFor } from '@/core/admin/refs';
 import { EntryForm, EntryList, type Row } from '@/core/admin/ui';
+import { requireAdmin } from '@/core/auth/config';
 import { list, single } from '@/core/content/store';
 import type { RefLookup } from '@/core/content/types';
 import { collection as findCollection } from '@/site/collections';
 
 export default async function CollectionPage({ params }: { params: Promise<{ collection: string }> }) {
+  // Checked here and not only in the layout: a page can be requested without its layout.
+  await requireAdmin();
   const { collection: key } = await params;
   const col = findCollection(key);
   if (!col) notFound();

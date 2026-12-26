@@ -3,7 +3,7 @@ import Image from 'next/image';
 import { pick, type Lang } from '@/core/content/types';
 import { Splash } from '@/site/components/server';
 import { getSettings } from '@/site/content';
-import { pageMeta } from '@/site/seo';
+import { abs, jsonLd, pageMeta } from '@/site/seo';
 import { t, waLink } from '@/site/dict';
 
 
@@ -19,6 +19,19 @@ export default async function Commission({ params }: { params: Promise<{ lang: s
 
   return (
     <div className="oh-deco">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLd({
+          '@context': 'https://schema.org',
+          '@type': 'Service',
+          name: lang === 'he' ? 'ציור בהזמנה אישית' : 'Custom painting commission',
+          serviceType: lang === 'he' ? 'ציור אקריליק על קנבס בהזמנה אישית' : 'Commissioned acrylic painting on canvas',
+          description: `${d.lead} ${d.timeTitle} ${d.timeText}`,
+          url: abs(`/${lang}/commission`),
+          areaServed: { '@type': 'Country', name: 'Israel' },
+          provider: { '@type': 'Person', '@id': abs('/#artist'), name: pick(settings.siteName, lang) },
+        })}
+      />
       <Splash v="b" at="top" />
       <div className="wrap pb-[clamp(28px,4vw,56px)] pt-[clamp(36px,5vw,72px)]">
         <span className="eyebrow">{d.eyebrow}</span>
@@ -32,7 +45,7 @@ export default async function Commission({ params }: { params: Promise<{ lang: s
           {d.steps.map(([title, text], i) => (
             <li key={title} className="border-line py-6 pe-6 max-lg:border-b lg:border-s lg:ps-6 lg:first:border-s-0 lg:first:ps-0">
               <b className="serif block text-[54px] font-normal leading-none text-gold">{i + 1}</b>
-              <h3 className="serif mb-1.5 mt-2.5 text-2xl">{title}</h3>
+              <h2 className="serif mb-1.5 mt-2.5 text-2xl">{title}</h2>
               <p className="text-[17px] text-mute">{text}</p>
             </li>
           ))}

@@ -100,7 +100,7 @@ export async function saveEntry(key: string, id: string | null, input: Record<st
     // A page address: taken from the English title when left empty, and kept unique.
     if (col.fields.some((f) => f.name === 'slug')) {
       const others = (await store.list<{ slug?: string }>(key)).filter((e) => e.id !== id).map((e) => e.data.slug);
-      const en = (data.title as { en?: string } | undefined)?.en ?? '';
+      const en = ((data.title ?? data.name) as { en?: string } | undefined)?.en ?? '';
       let slug = slugify(String(data.slug || en)) || `item-${Date.now().toString(36)}`;
       for (let n = 2; others.includes(slug); n++) slug = `${slug.replace(/-\d+$/, '')}-${n}`;
       data.slug = slug;
@@ -178,7 +178,7 @@ export async function login(email: string, password: string): Promise<Result> {
     await signIn('credentials', { email, password, redirect: false });
     return { ok: true, message: 'התחברתם.' };
   } catch {
-    return { ok: false, message: 'המייל או הסיסמה לא נכונים. בדקו אותם ונסו שוב.' };
+    return { ok: false, message: 'המייל או הסיסמה לא נכונים. בדקו אותם ונסו שוב. אחרי 10 ניסיונות צריך לחכות רבע שעה.' };
   }
 }
 

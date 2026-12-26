@@ -2,7 +2,11 @@ import type { Lang } from '@/core/content/types';
 
 /** Fixed interface wording. Everything the owner edits lives in the admin, not here. */
 const he = {
-  nav: { gallery: 'גלריה', commission: 'ציור בהזמנה', about: 'הסיפור שלי', faq: 'שאלות נפוצות', menu: 'תפריט', closeMenu: 'סגירת התפריט' },
+  nav: { gallery: 'גלריה', commission: 'ציור בהזמנה', about: 'הסיפור שלי', faq: 'שאלות נפוצות', menu: 'תפריט', closeMenu: 'סגירת התפריט', main: 'ניווט ראשי', skip: 'דילוג לתוכן הראשי' },
+  a11y: {
+    title: 'תפריט נגישות', text: 'גודל הטקסט', letter: 'א', sizes: ['טקסט רגיל', 'טקסט גדול', 'טקסט גדול מאוד'],
+    contrast: 'ניגודיות גבוהה', links: 'הדגשת קישורים', motion: 'עצירת תנועה', reset: 'איפוס', statement: 'הצהרת נגישות',
+  },
   cart: {
     button: 'הסל שלי', title: 'הסל שלי', close: 'סגירת הסל', empty: 'הסל ריק. בחרו ציור מהגלריה והוא יחכה לכם כאן.',
     remove: 'להסיר מהסל', total: 'סה״כ', name: 'שם מלא', phone: 'טלפון', note: 'הערה (לא חובה)',
@@ -12,6 +16,7 @@ const he = {
     needName: 'כתבו את השם המלא שלכם.', needPhone: 'כתבו מספר טלפון תקין, למשל 050-1234567.', failed: 'ההזמנה לא נשלחה. נסו שוב, או כתבו לי בוואטסאפ.',
   },
   home: {
+    what: 'ציורי אקריליק מקוריים למכירה', homePhoto: 'ציור של אור חיים סבג תלוי בבית של לקוח',
     // Short lines that appear one at a time while the opening film plays.
     film: ['כל ציור מתחיל בתנועה אחת של מכחול.', 'מכל ציור יש רק אחד. אולי הוא מחכה בדיוק לקיר שלכם.', 'ציור מקורי משנה את כל החדר.'],
     toGallery: 'לגלריה', toCommission: 'להזמין ציור אישי', featuredEyebrow: 'יצירות נבחרות', featuredTitle: 'ציור אחד משנה חדר שלם.',
@@ -26,7 +31,12 @@ const he = {
     stars: 'דירוג', star: (n: number) => `${n} מתוך 5 כוכבים`, name: 'השם שלכם', body: 'מה תרצו לספר?', send: 'שליחת ביקורת', sending: 'שולח…',
     done: 'תודה! הביקורת התקבלה ותופיע באתר אחרי אישור.', needName: 'כתבו את השם שלכם.', needText: 'כתבו כמה מילים על הציור.', needRating: 'בחרו דירוג בכוכבים.', failed: 'הביקורת לא נשמרה. נסו שוב בעוד רגע.', preview: 'זו תצוגה מקומית בלי מסד נתונים, ולכן הביקורת לא נשמרה. באתר החי היא תישמר.',
   },
-  gallery: { eyebrow: 'גלריה', title: 'כל היצירות', text: 'ציורי אקריליק מקוריים על קנבס. מכל ציור יש אחד בלבד.', all: 'הכול', none: 'אין כרגע ציורים בקטגוריה הזו.' ,
+  gallery: { eyebrow: 'גלריה', title: 'ציורים מקוריים למכירה', text: 'ציורי אקריליק מקוריים על קנבס. מכל ציור יש אחד בלבד.',
+    guide: {
+      title: 'לפני שקונים ציור מקורי', original: 'מה זה ציור מקורי?', originalText: 'ציור שנצבע ביד, ישר על הקנבס, וקיים ממנו אחד בלבד. הדפס הוא העתק של ציור, ואפשר לייצר ממנו כמה שרוצים.',
+      price: 'כמה עולה ציור מקורי?', priceText: (min: string, max: string) => `הציורים שזמינים עכשיו עולים בין ${min} ל־${max}. המחיר נקבע לפי הגודל, הטכניקה, החומרים וזמן העבודה.`,
+      includes: 'מה מקבלים?', delivery: 'איך הציור מגיע?', none: 'לא מצאתם את הציור המתאים?', noneText: 'אפשר להזמין ציור אישי לפי נושא, גודל וצבעים.',
+    }, all: 'הכול', none: 'אין כרגע ציורים בקטגוריה הזו.' ,
     museum: {
       view: 'תצוגה', grid: 'גלריה', museum: 'מוזיאון', eyebrow: 'סיור במוזיאון', loading: 'נכנסים למוזיאון…',
       prev: 'לציור הקודם', next: 'לציור הבא', closer: 'להתקרב', open: 'לעמוד הציור', back: 'חזרה',
@@ -36,7 +46,7 @@ const he = {
     },
   },
   art: {
-    back: 'חזרה לגלריה', cm: 'ס״מ', medium: 'אקריליק על קנבס · ציור מקורי, יחיד', sold: 'הציור נמכר', sale: 'מבצע', soldFlag: 'נמכר',
+    back: 'חזרה לגלריה', cm: 'ס״מ', medium: 'אקריליק על קנבס · ציור מקורי, יחיד', sold: 'הציור נמכר', sale: 'מבצע', soldFlag: 'נמכר', was: 'המחיר הקודם', now: 'מחיר מבצע', photo: 'תמונה', video: 'סרטון',
     add: 'הוספה לסל', inCart: 'הציור בסל שלכם', similar: 'להזמין ציור דומה', ask: 'לשאול על הציור בוואטסאפ', prints: 'אפשר להזמין הדפס של הציור. כתבו לי בוואטסאפ.',
     cert: 'תעודת מקוריות חתומה מצורפת לכל ציור', frame: 'קנבס מתוח, מוכן לתלייה. אפשר להוסיף מסגרת בתיאום', more: 'עוד יצירות', notFound: 'הציור לא נמצא',
     askText: (t: string) => `שלום אור, יש לי שאלה על הציור "${t}"`,
@@ -56,7 +66,7 @@ const he = {
   about: { eyebrow: 'הסיפור שלי', title: 'מתכנת ביום, צייר בכל רגע אחר' },
   faq: { eyebrow: 'שאלות נפוצות', title: 'לפני שקונים ציור', more: 'לא מצאתם תשובה? כתבו לי', waText: 'שלום אור, יש לי שאלה' },
   footer: {
-    tagline: 'ציורי אקריליק מקוריים וציורים בהזמנה אישית.', site: 'באתר', contact: 'יצירת קשר', whatsapp: 'וואטסאפ', instagram: 'אינסטגרם', facebook: 'פייסבוק',
+    tagline: 'ציורי אקריליק מקוריים וציורים בהזמנה אישית.', site: 'באתר', subjects: 'ציורים לפי נושא', contact: 'יצירת קשר', whatsapp: 'וואטסאפ', instagram: 'אינסטגרם', facebook: 'פייסבוק',
     newsTitle: 'ציורים חדשים, ישר למייל', newsText: 'מייל קצר כשציור חדש עולה לגלריה. בלי ספאם.', email: 'כתובת המייל שלכם', join: 'הרשמה',
     joined: 'נרשמתם. תודה!', badEmail: 'כתובת המייל לא נראית תקינה. בדקו אותה ונסו שוב.', joinFailed: 'ההרשמה לא נשמרה. נסו שוב בעוד רגע.',
   },
@@ -66,7 +76,11 @@ const he = {
 };
 
 const en: typeof he = {
-  nav: { gallery: 'Gallery', commission: 'Commissions', about: 'My story', faq: 'FAQ', menu: 'Menu', closeMenu: 'Close menu' },
+  nav: { gallery: 'Gallery', commission: 'Commissions', about: 'My story', faq: 'FAQ', menu: 'Menu', closeMenu: 'Close menu', main: 'Main', skip: 'Skip to main content' },
+  a11y: {
+    title: 'Accessibility menu', text: 'Text size', letter: 'A', sizes: ['Normal text', 'Large text', 'Very large text'],
+    contrast: 'High contrast', links: 'Underline links', motion: 'Stop motion', reset: 'Reset', statement: 'Accessibility statement',
+  },
   cart: {
     button: 'My cart', title: 'My cart', close: 'Close cart', empty: 'Your cart is empty. Pick a painting from the gallery and it will wait for you here.',
     remove: 'Remove', total: 'Total', name: 'Full name', phone: 'Phone', note: 'Note (optional)',
@@ -76,6 +90,7 @@ const en: typeof he = {
     needName: 'Please enter your full name.', needPhone: 'Please enter a valid phone number.', failed: 'The order was not sent. Try again, or write to me on WhatsApp.',
   },
   home: {
+    what: 'Original acrylic paintings for sale', homePhoto: "A painting by Or Haim Sabag hanging in a customer's home",
     film: ['Every painting starts with a single stroke.', 'There is only one of each painting. Maybe this one is waiting for your wall.', 'An original painting changes the whole room.'],
     toGallery: 'View the gallery', toCommission: 'Commission a painting', featuredEyebrow: 'Selected works', featuredTitle: 'One painting changes a whole room.',
     all: 'All works', commissionEyebrow: 'Custom commissions', commissionCta: 'How it works',
@@ -89,7 +104,12 @@ const en: typeof he = {
     stars: 'Rating', star: (n: number) => `${n} out of 5 stars`, name: 'Your name', body: 'What would you like to share?', send: 'Send review', sending: 'Sending…',
     done: 'Thank you! Your review was received and will appear after approval.', needName: 'Please enter your name.', needText: 'Please write a few words about the painting.', needRating: 'Please choose a star rating.', failed: 'The review was not saved. Try again in a moment.', preview: 'This is a local preview with no database, so the review was not saved. On the live site it will be.',
   },
-  gallery: { eyebrow: 'Gallery', title: 'All works', text: 'Original acrylic paintings on canvas. There is only one of each.', all: 'All', none: 'No paintings in this category right now.' ,
+  gallery: { eyebrow: 'Gallery', title: 'Original paintings for sale', text: 'Original acrylic paintings on canvas. There is only one of each.',
+    guide: {
+      title: 'Before you buy an original painting', original: 'What is an original painting?', originalText: 'A painting made by hand, directly on the canvas, and the only one of its kind. A print is a copy of a painting, and any number of them can be made.',
+      price: 'How much does an original painting cost?', priceText: (min: string, max: string) => `The paintings available now cost between ${min} and ${max}. The price is set by the size, the technique, the materials and the time invested.`,
+      includes: 'What do you get?', delivery: 'How does the painting arrive?', none: "Didn't find the right painting?", noneText: 'You can commission one by subject, size and colors.',
+    }, all: 'All', none: 'No paintings in this category right now.' ,
     museum: {
       view: 'View', grid: 'Grid', museum: 'Museum', eyebrow: 'Museum walk', loading: 'Entering the museum…',
       prev: 'Previous painting', next: 'Next painting', closer: 'Look closer', open: 'View painting', back: 'Back',
@@ -99,7 +119,7 @@ const en: typeof he = {
     },
   },
   art: {
-    back: 'Back to the gallery', cm: 'cm', medium: 'Acrylic on canvas · original, one of a kind', sold: 'This painting is sold', sale: 'Sale', soldFlag: 'Sold',
+    back: 'Back to the gallery', cm: 'cm', medium: 'Acrylic on canvas · original, one of a kind', sold: 'This painting is sold', sale: 'Sale', soldFlag: 'Sold', was: 'Previous price', now: 'Sale price', photo: 'Photo', video: 'Video',
     add: 'Add to cart', inCart: 'In your cart', similar: 'Commission a similar painting', ask: 'Ask about this painting on WhatsApp', prints: 'Prints of this painting can be ordered. Write to me on WhatsApp.',
     cert: 'A signed certificate of authenticity comes with every painting', frame: 'Stretched canvas, ready to hang. A frame can be added on request', more: 'More works', notFound: 'Painting not found',
     askText: (t: string) => `Hi Or, I have a question about the painting "${t}"`,
@@ -119,7 +139,7 @@ const en: typeof he = {
   about: { eyebrow: 'My story', title: 'A programmer by day, a painter every other moment' },
   faq: { eyebrow: 'FAQ', title: 'Before you buy a painting', more: "Didn't find an answer? Write to me", waText: 'Hi Or, I have a question' },
   footer: {
-    tagline: 'Original acrylic paintings and custom commissions.', site: 'Site', contact: 'Contact', whatsapp: 'WhatsApp', instagram: 'Instagram', facebook: 'Facebook',
+    tagline: 'Original acrylic paintings and custom commissions.', site: 'Site', subjects: 'Paintings by subject', contact: 'Contact', whatsapp: 'WhatsApp', instagram: 'Instagram', facebook: 'Facebook',
     newsTitle: 'New paintings, straight to your inbox', newsText: 'A short email when a new painting joins the gallery. No spam.', email: 'Your email address', join: 'Subscribe',
     joined: "You're subscribed. Thank you!", badEmail: "That email address doesn't look right. Check it and try again.", joinFailed: 'The subscription was not saved. Try again in a moment.',
   },

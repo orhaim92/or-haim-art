@@ -14,6 +14,7 @@ function seedEntries(collection: string): Entry[] {
     data,
     position: i,
     createdAt: new Date(0).toISOString(),
+    updatedAt: new Date(0).toISOString(),
   }));
 }
 
@@ -23,6 +24,7 @@ const toEntry = (r: typeof schema.entries.$inferSelect): Entry => ({
   data: r.data,
   position: r.position,
   createdAt: r.createdAt.toISOString(),
+  updatedAt: r.updatedAt.toISOString(),
 });
 
 export async function list<T = Data>(collection: string): Promise<Entry<T>[]> {
@@ -50,7 +52,7 @@ export async function get<T = Data>(collection: string, id: string): Promise<Ent
 export async function single<T = Data>(collection: string): Promise<Entry<T>> {
   const [first] = await list<T>(collection);
   if (first) return first;
-  return { id: 'new', collection, data: ((seed as Record<string, Data[]>)[collection]?.[0] ?? {}) as T, position: 0, createdAt: new Date(0).toISOString() };
+  return { id: 'new', collection, data: ((seed as Record<string, Data[]>)[collection]?.[0] ?? {}) as T, position: 0, createdAt: new Date(0).toISOString(), updatedAt: new Date(0).toISOString() };
 }
 
 export async function create(collection: string, data: Data, first = false): Promise<Entry> {

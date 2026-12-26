@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { Lang } from '@/core/content/types';
 import { createOrder } from '../actions';
 import { nis, t } from '../dict';
@@ -67,10 +67,10 @@ export function CartButton({ lang }: { lang: Lang }) {
 }
 
 export function AddToCart({ lang, id }: { lang: Lang; id: string }) {
-  const { ids, add } = useCart();
+  const { ids, add, setOpen } = useCart();
   const inCart = ids.includes(id);
   return (
-    <button type="button" className="btn w-full" disabled={inCart} onClick={() => add(id)}>
+    <button type="button" className={`btn w-full ${inCart ? 'btn-line' : ''}`} onClick={() => (inCart ? setOpen(true) : add(id))}>
       {inCart ? t(lang).art.inCart : t(lang).art.add}
     </button>
   );
@@ -87,11 +87,38 @@ export function CartDrawer({ lang }: { lang: Lang }) {
   const [sent, setSent] = useState('');
   const total = items.reduce((s, i) => s + i.price, 0);
 
+  const panel = useRef<HTMLElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+
+  // While open: focus moves in, Tab stays in, Escape closes, and focus returns to where it was.
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    if (!open) return;
+    const before = document.activeElement as HTMLElement | null;
+    closeButton.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') return setOpen(false);
+      if (e.key !== 'Tab' || !panel.current) return;
+      const stops = panel.current.querySelectorAll<HTMLElement>('a[href], button:not(:disabled), input, textarea');
+      const first = stops[0], last = stops[stops.length - 1];
+      const at = document.activeElement;
+      const inside = panel.current.contains(at);
+      if (e.shiftKey ? at === first || !inside : at === last || !inside) {
+        e.preventDefault();
+        (e.shiftKey ? last : first)?.focus();
+      }
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [setOpen]);
+    return () => { window.removeEventListener('keydown', onKey); before?.focus(); };
+  }, [open, setOpen]);
+
+  // A painting added after an order was sent starts a new order.
+  useEffect(() => { if (items.length) setSent(''); }, [items.length]);
+
+  function drop(id: string) {
+    remove(id);
+    // The button that was pressed is gone with its row.
+    closeButton.current?.focus();
+  }
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
@@ -100,6 +127,7 @@ export function CartDrawer({ lang }: { lang: Lang }) {
     const res = await createOrder({ lang, name, phone, note, ids: items.map((i) => i.id) });
     setBusy(false);
     if (!res.ok) {
+      if (res.error !== 'failed') document.getElementById(`cart-${res.error}`)?.focus();
       setError(res.error === 'name' ? d.needName : res.error === 'phone' ? d.needPhone : d.failed);
       return;
     }
@@ -112,18 +140,21 @@ export function CartDrawer({ lang }: { lang: Lang }) {
     <>
       <div onClick={() => setOpen(false)} className={`fixed inset-0 z-40 bg-black/60 transition-opacity ${open ? 'opacity-100' : 'pointer-events-none opacity-0'}`} />
       <aside
+        ref={panel}
+        role="dialog"
+        aria-modal="true"
         aria-label={d.title}
-        aria-hidden={!open}
+        inert={!open}
         className={`fixed inset-y-0 end-0 z-50 flex w-full max-w-[460px] flex-col bg-wall transition-transform duration-300 ${open ? 'translate-x-0' : 'ltr:translate-x-full rtl:-translate-x-full'}`}
       >
         <div className="flex items-center justify-between border-b border-line px-6 py-5">
           <h2 className="serif text-[32px]">{d.title}</h2>
-          <button type="button" aria-label={d.close} onClick={() => setOpen(false)} className="h-[46px] w-[46px] border-[1.5px] border-line text-[22px]">×</button>
+          <button ref={closeButton} type="button" aria-label={d.close} onClick={() => setOpen(false)} className="h-[46px] w-[46px] border-[1.5px] border-line text-[22px]">×</button>
         </div>
 
         <div className="flex-1 overflow-auto px-6">
           {sent ? (
-            <a href={sent} target="_blank" rel="noopener" className="my-8 block bg-green/10 p-5 font-bold text-green">{d.done}</a>
+            <a href={sent} autoFocus role="status" target="_blank" rel="noopener" className="my-8 block bg-green/10 p-5 font-bold text-green">{d.done}</a>
           ) : items.length === 0 ? (
             <p className="py-12 text-center text-mute">{d.empty}</p>
           ) : (
@@ -133,7 +164,7 @@ export function CartDrawer({ lang }: { lang: Lang }) {
                 <div>
                   <h3 className="serif text-[21px]">{i.title}</h3>
                   <div className="text-[15px] text-mute">{i.dimensions}</div>
-                  <button type="button" onClick={() => remove(i.id)} className="min-h-9 text-[15px] text-mute underline">{d.remove}</button>
+                  <button type="button" onClick={() => drop(i.id)} aria-label={`${d.remove}: ${i.title}`} className="min-h-9 text-[15px] text-mute underline">{d.remove}</button>
                 </div>
                 <b>{nis(i.price)}</b>
               </div>
@@ -142,12 +173,12 @@ export function CartDrawer({ lang }: { lang: Lang }) {
         </div>
 
         {items.length > 0 && !sent && (
-          <form onSubmit={send} className="grid gap-3 border-t border-line px-6 py-5">
+          <form onSubmit={send} noValidate className="grid gap-3 border-t border-line px-6 py-5">
             <div className="serif flex justify-between text-[28px]"><span>{d.total}</span><span>{nis(total)}</span></div>
-            <label className="grid gap-1 text-[15px] font-semibold text-mute">{d.name}<input id="cart-name" className="field" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></label>
-            <label className="grid gap-1 text-[15px] font-semibold text-mute">{d.phone}<input id="cart-phone" className="field" type="tel" inputMode="tel" dir="ltr" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" /></label>
+            <label className="grid gap-1 text-[15px] font-semibold text-mute">{d.name}<input id="cart-name" className="field" required aria-invalid={error === d.needName} aria-describedby={error ? 'cart-error' : undefined} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></label>
+            <label className="grid gap-1 text-[15px] font-semibold text-mute">{d.phone}<input id="cart-phone" className="field" required aria-invalid={error === d.needPhone} aria-describedby={error ? 'cart-error' : undefined} type="tel" inputMode="tel" dir="ltr" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" /></label>
             <label className="grid gap-1 text-[15px] font-semibold text-mute">{d.note}<input id="cart-note" className="field" value={note} onChange={(e) => setNote(e.target.value)} /></label>
-            {error && <p role="alert" className="bg-sale/10 p-3 font-semibold text-sale">{error}</p>}
+            {error && <p id="cart-error" role="alert" className="bg-sale/10 p-3 font-semibold text-sale">{error}</p>}
             <button className="btn" disabled={busy}>{busy ? d.sending : d.send}</button>
             <p className="text-[15px] text-mute">{d.hint}</p>
           </form>

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import type { Lang } from '@/core/content/types';
+import { pick, type Lang, type Localized } from '@/core/content/types';
 
 /**
  * Search-engine wording and helpers for this shop. Every public page builds its metadata here,
@@ -12,21 +12,21 @@ export const abs = (path: string) => `${SITE_URL}${path.startsWith('/') ? path :
 /** The share card (1200x630) used where a page has no picture of its own. */
 export const OG_IMAGE = '/brand/og.jpg';
 
-export type PageKey = 'home' | 'gallery' | 'commission' | 'about' | 'faq';
+export type PageKey = 'home' | 'gallery' | 'commission' | 'about' | 'faq' | 'accessibility';
 
 /** Titles and descriptions per page. Written around what people actually search for. */
 const copy: Record<Lang, Record<PageKey, { title: string; description: string }>> = {
   he: {
     home: {
-      title: 'אור חיים סבג · ציורי אקריליק מקוריים למכירה וציור בהזמנה אישית',
+      title: 'ציורים מקוריים למכירה · ציורי אקריליק על קנבס | אור חיים סבג',
       description: 'ציורי אקריליק מקוריים על קנבס, מכל ציור יש אחד בלבד: בעלי חיים, נופים, דיוקנאות ואבסטרקט. רכישה אונליין, משלוח עד הבית בכל הארץ וציור בהזמנה אישית.',
     },
     gallery: {
-      title: 'גלריה · ציורי אקריליק מקוריים למכירה | אור חיים סבג',
+      title: 'גלריית ציורים מקוריים למכירה לסלון ולבית | אור חיים סבג',
       description: 'כל הציורים שזמינים לרכישה: ציורי אקריליק מקוריים על קנבס לסלון, לחדר השינה ולמשרד. מחירים, מידות ותמונות של כל ציור על הקיר.',
     },
     commission: {
-      title: 'ציור בהזמנה אישית על קנבס | אור חיים סבג',
+      title: 'ציור בהזמנה אישית על קנבס: דיוקן, חיית מחמד או נוף | אור חיים סבג',
       description: 'ציור אקריליק שנעשה במיוחד בשבילכם: דיוקן, חיית מחמד, נוף או כל רעיון. שיחת אפיון, סקיצה לאישור, עדכונים בדרך ותעודת מקוריות. בין שבועיים לשמונה שבועות.',
     },
     about: {
@@ -37,18 +37,19 @@ const copy: Record<Lang, Record<PageKey, { title: string; description: string }>
       title: 'שאלות נפוצות על קניית ציור | אור חיים סבג',
       description: 'כל מה שכדאי לדעת לפני שקונים ציור: משלוח ואיסוף, תשלום, מסגור, תעודת מקוריות וציור בהזמנה אישית.',
     },
+    accessibility: { title: 'הצהרת נגישות | אור חיים סבג', description: 'התאמות הנגישות באתר, מה עוד לא נגיש ואיך פונים אליי בנושא.' },
   },
   en: {
     home: {
-      title: 'Or Haim Sabag · Original acrylic paintings for sale and custom commissions',
+      title: 'Original acrylic paintings for sale, on canvas | Or Haim Sabag',
       description: 'Original acrylic paintings on canvas, one of each: animals, landscapes, portraits and abstract art. Buy online, delivery anywhere in Israel, and custom commissions.',
     },
     gallery: {
-      title: 'Gallery · Original acrylic paintings for sale | Or Haim Sabag',
+      title: 'Original paintings for sale: canvas wall art for your home | Or Haim Sabag',
       description: 'Every painting available to buy: original acrylic paintings on canvas for the living room, bedroom and office. Prices, sizes and photos of each painting on a wall.',
     },
     commission: {
-      title: 'Custom painting commissions on canvas | Or Haim Sabag',
+      title: 'Custom painting commissions: portraits, pets, landscapes | Or Haim Sabag',
       description: 'An acrylic painting made just for you: a portrait, a pet, a landscape or any idea. A first conversation, a sketch for approval, updates along the way and a certificate of authenticity.',
     },
     about: {
@@ -59,8 +60,45 @@ const copy: Record<Lang, Record<PageKey, { title: string; description: string }>
       title: 'Questions about buying a painting | Or Haim Sabag',
       description: 'Everything to know before buying a painting: delivery and pickup, payment, framing, the certificate of authenticity and custom commissions.',
     },
+    accessibility: { title: 'Accessibility statement | Or Haim Sabag', description: 'The accessibility of this site, what is not accessible yet, and how to contact me about it.' },
   },
 };
+
+/** Wording for each category's own page. A category added later in the admin gets a plain version of the same. */
+const CATEGORY: Record<string, Record<Lang, { heading: string; text: string }>> = {
+  animals: {
+    he: { heading: 'ציורי חיות', text: 'ציורי חיות מקוריים באקריליק על קנבס: חיות בר, סוסים וציפורים, בצבעים חזקים ובנגיעות זהב. מכל ציור יש אחד בלבד.' },
+    en: { heading: 'Animal paintings', text: 'Original animal paintings in acrylic on canvas: wild animals, horses and birds, in strong color with touches of gold. There is only one of each.' },
+  },
+  portrait: {
+    he: { heading: 'ציורי דיוקן', text: 'ציורי דיוקן מקוריים באקריליק על קנבס. אפשר גם להזמין דיוקן אישי לפי תמונה.' },
+    en: { heading: 'Portrait paintings', text: 'Original portrait paintings in acrylic on canvas. You can also commission a portrait from a photo.' },
+  },
+  landscapes: {
+    he: { heading: 'ציורי נוף ועצים', text: 'ציורי נוף ועצים מקוריים באקריליק על קנבס: עונות השנה, מים ועצים צבעוניים. מכל ציור יש אחד בלבד.' },
+    en: { heading: 'Landscape and tree paintings', text: 'Original landscape and tree paintings in acrylic on canvas: the seasons, water and colorful trees. There is only one of each.' },
+  },
+  abstract: {
+    he: { heading: 'ציורי אבסטרקט', text: 'ציורי אבסטרקט מקוריים באקריליק על קנבס, לסלון ולמשרד. מכל ציור יש אחד בלבד.' },
+    en: { heading: 'Abstract paintings', text: 'Original abstract paintings in acrylic on canvas, for the living room and the office. There is only one of each.' },
+  },
+  flowers: {
+    he: { heading: 'ציורי פרחים', text: 'ציורי פרחים מקוריים באקריליק על קנבס. מכל ציור יש אחד בלבד.' },
+    en: { heading: 'Flower paintings', text: 'Original flower paintings in acrylic on canvas. There is only one of each.' },
+  },
+};
+
+export function categoryCopy(c: { slug: string; name: Localized }, lang: Lang): { heading: string; text: string; title: string; description: string } {
+  const name = pick(c.name, lang);
+  const own = CATEGORY[c.slug]?.[lang] ?? (lang === 'he'
+    ? { heading: `ציורים: ${name}`, text: 'ציורי אקריליק מקוריים על קנבס. מכל ציור יש אחד בלבד.' }
+    : { heading: `Paintings: ${name}`, text: 'Original acrylic paintings on canvas. There is only one of each.' });
+  return {
+    ...own,
+    title: lang === 'he' ? `${own.heading} מקוריים למכירה | אור חיים סבג` : `Original ${own.heading.toLowerCase()} for sale | Or Haim Sabag`,
+    description: `${own.text} ${lang === 'he' ? 'מחירים, מידות ומשלוח לכל הארץ.' : 'Prices, sizes and delivery anywhere in Israel.'}`,
+  };
+}
 
 const LOCALE: Record<Lang, string> = { he: 'he_IL', en: 'en_US' };
 

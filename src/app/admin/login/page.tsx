@@ -3,7 +3,7 @@ import { LoginForm } from '@/core/admin/ui';
 import { currentAdmin } from '@/core/auth/config';
 import { hasDb } from '@/core/db';
 
-export const metadata = { title: 'כניסה למערכת הניהול' };
+export const metadata = { title: 'כניסה למערכת הניהול', robots: { index: false, follow: false } };
 
 export default async function LoginPage() {
   if (await currentAdmin()) redirect('/admin');

@@ -7,7 +7,7 @@ import { MediaGallery } from '@/site/components/client';
 import { ArtCard, Price } from '@/site/components/server';
 import { cost, getArtwork, getArtworks, getCategories, getSettings, mainImage } from '@/site/content';
 import { t, waLink } from '@/site/dict';
-import { abs, jsonLd, pageMeta } from '@/site/seo';
+import { abs, categoryCopy, jsonLd, pageMeta } from '@/site/seo';
 
 type Props = { params: Promise<{ lang: string; slug: string }>; searchParams: Promise<{ from?: string }> };
 
@@ -18,11 +18,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const l = lang as Lang;
   const name = pick(a.title, l);
   const size = a.dimensions ? (l === 'he' ? ` ${a.dimensions} ס״מ` : ` ${a.dimensions} cm`) : '';
-  const title = l === 'he' ? `${name} · ציור אקריליק מקורי${size} | אור חיים סבג` : `${name} · Original acrylic painting${size} | Or Haim Sabag`;
-  const text = pick(a.description, l);
+  // The name alone ("Color Explosion") is not what people search for, so what it shows comes with it.
+  const subject = pick(a.subject, l) || (l === 'he' ? 'ציור אקריליק מקורי' : 'Original acrylic painting');
+  const title = `${name} · ${subject}${size} | ${l === 'he' ? 'אור חיים סבג' : 'Or Haim Sabag'}`;
+  const text = `${l === 'he' ? 'ציור מקורי באקריליק על קנבס.' : 'Original acrylic on canvas.'} ${pick(a.description, l)}`;
   const description = text.length > 158 ? `${text.slice(0, 155).replace(/\s+\S*$/, '')}…` : text;
   const img = mainImage(a);
-  return pageMeta(l, `/art/${a.slug}`, { title, description }, img?.type === 'image' ? { url: img.url, alt: name } : undefined);
+  return pageMeta(l, `/art/${a.slug}`, { title, description }, img?.type === 'image' ? { url: img.url, alt: `${name}, ${subject}` } : undefined);
 }
 
 export default async function ArtPage({ params, searchParams }: Props) {
@@ -37,6 +39,7 @@ export default async function ArtPage({ params, searchParams }: Props) {
   const cat = categories.find((c) => c.id === a.category);
   const others = all.filter((x) => x.id !== a.id && x.originalAvailable).slice(0, 3);
 
+  const subject = pick(a.subject, lang);
   const images = a.media.filter((m) => m.type === 'image').map((m) => abs(m.url));
   return (
     <>
@@ -49,7 +52,10 @@ export default async function ArtPage({ params, searchParams }: Props) {
             {
               '@type': ['Product', 'VisualArtwork'],
               name: title,
+              ...(subject ? { alternateName: subject } : {}),
               description: pick(a.description, lang),
+              url: abs(`/${lang}/art/${a.slug}`),
+              ...(cat ? { category: categoryCopy(cat, lang).heading } : {}),
               image: images,
               sku: a.slug,
               artMedium: lang === 'he' ? 'אקריליק על קנבס' : 'Acrylic on canvas',
@@ -72,7 +78,8 @@ export default async function ArtPage({ params, searchParams }: Props) {
               itemListElement: [
                 { '@type': 'ListItem', position: 1, name: pick(settings.siteName, lang), item: abs(`/${lang}`) },
                 { '@type': 'ListItem', position: 2, name: t(lang).nav.gallery, item: abs(`/${lang}/gallery`) },
-                { '@type': 'ListItem', position: 3, name: title, item: abs(`/${lang}/art/${a.slug}`) },
+                ...(cat ? [{ '@type': 'ListItem', position: 3, name: categoryCopy(cat, lang).heading, item: abs(`/${lang}/gallery/${cat.slug}`) }] : []),
+                { '@type': 'ListItem', position: cat ? 4 : 3, name: title, item: abs(`/${lang}/art/${a.slug}`) },
               ],
             },
           ],
@@ -80,19 +87,20 @@ export default async function ArtPage({ params, searchParams }: Props) {
       />
       <div className="wrap pt-6">
         <Link href={fromMuseum ? `/${lang}/gallery?view=museum&at=${encodeURIComponent(a.slug)}` : `/${lang}/gallery`} className="inline-flex min-h-11 items-center font-bold text-mute hover:text-ink">
-          <span className="me-2 rtl:rotate-180">←</span>
+          <span aria-hidden="true" className="me-2 rtl:rotate-180">←</span>
           {d.back}
         </Link>
       </div>
       <div className="wrap grid items-start gap-[clamp(24px,4vw,72px)] pt-4 lg:grid-cols-[1.15fr_.85fr]">
-        <MediaGallery media={a.media} alt={title} />
+        <MediaGallery media={a.media} alt={[title, subject].filter(Boolean).join(', ')} lang={lang} />
         <div className="grid gap-5 lg:sticky lg:top-28">
           <div>
             <span className="eyebrow">{[cat && pick(cat.name, lang), a.year].filter(Boolean).join(' · ')}</span>
             <h1 className="serif text-[clamp(44px,5vw,76px)] font-bold">{title}</h1>
+            {subject && <p className="mt-3 text-[20px]">{subject}</p>}
             <div className="mt-2 text-[17px] text-mute">{[a.dimensions && `${a.dimensions} ${d.cm}`, d.medium].filter(Boolean).join(' · ')}</div>
           </div>
-          <div className="serif text-[34px]">{a.originalAvailable ? <Price a={a} /> : d.sold}</div>
+          <div className="serif text-[34px]">{a.originalAvailable ? <Price a={a} lang={lang} /> : d.sold}</div>
           {a.originalAvailable ? <AddToCart lang={lang} id={a.id} /> : <Link className="btn" href={`/${lang}/commission`}>{d.similar}</Link>}
           <a className="btn btn-line" target="_blank" rel="noopener" href={waLink(settings.whatsapp, d.askText(title))}>{d.ask}</a>
           {a.printsAvailable && <p className="bg-gold/15 p-4 font-semibold">{d.prints}</p>}
@@ -100,7 +108,7 @@ export default async function ArtPage({ params, searchParams }: Props) {
           <ul className="grid gap-2.5 border-t border-line pt-5 text-[17px]">
             {[d.cert, d.frame, pick(settings.delivery, lang)].filter(Boolean).map((line) => (
               <li key={line} className="grid grid-cols-[22px_minmax(0,1fr)] gap-2.5">
-                <span className="mt-[11px] h-2 w-2 rounded-full bg-gold" />
+                <span aria-hidden="true" className="mt-[11px] h-2 w-2 rounded-full bg-gold" />
                 {line}
               </li>
             ))}

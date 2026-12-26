@@ -9,7 +9,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ col
   const col = findCollection(key);
   if (!col?.csv) return new Response('Not found', { status: 404 });
 
-  const cell = (v: string) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  // Text typed by strangers must not run as a formula when the file is opened in Excel.
+  const safe = (v: string) => (/^[\s]*[=+\-@]/.test(v) && !/^[+-]?[\d\s().]+$/.test(v) ? `'${v}` : v);
+  const cell = (v: string) => `"${safe(String(v ?? '')).replace(/"/g, '""')}"`;
   const rows = await list(key);
   const lines = [col.csv.map((c) => cell(c.label)).join(','), ...rows.map((r) => col.csv!.map((c) => cell(c.value(r.data, r.createdAt))).join(','))];
   // The BOM tells Excel the file is UTF-8, otherwise Hebrew turns into gibberish.

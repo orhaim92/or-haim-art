@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { useCalm } from './calm';
 
 /** Film 1: the brush paints "Tree of Life" (every 2nd frame of an 8 second Veo clip, 1280x720). */
 const FILM = 96;
@@ -51,6 +52,7 @@ function focusAt(t: number) {
 export function HeroFilm({ poster, children }: { poster: string; children: React.ReactNode }) {
   const ref = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const reduce = useCalm();
 
   useEffect(() => {
     const section = ref.current;
@@ -59,7 +61,6 @@ export function HeroFilm({ poster, children }: { poster: string; children: React
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const phone = matchMedia('(max-width: 1023.98px)').matches;
     const film: (HTMLImageElement | null)[] = Array(FILM).fill(null);
     const room: (HTMLImageElement | null)[] = Array(ROOM).fill(null);
@@ -185,7 +186,7 @@ export function HeroFilm({ poster, children }: { poster: string; children: React
       window.removeEventListener('scroll', queue);
       window.removeEventListener('resize', onResize);
     };
-  }, []);
+  }, [reduce]);
 
   return (
     <section ref={ref} className="oh-film">

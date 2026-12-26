@@ -10,7 +10,7 @@ import { t, waLink } from '@/site/dict';
 import { abs, jsonLd, pageMeta } from '@/site/seo';
 
 /** Sender-name colours, the way a group chat tells people apart. */
-const CHAT_NAME_COLORS = ['#1f7aa8', '#c2410c', '#3f7d14', '#a21caf', '#a16207'];
+const CHAT_NAME_COLORS = ['#0f4c6b', '#7f2a08', '#28520c', '#7a1583', '#663d04'];
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   return pageMeta((await params).lang as Lang, '', 'home');
@@ -44,7 +44,9 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               '@id': abs('/#artist'),
               name,
               jobTitle: lang === 'he' ? 'צייר אקריליק' : 'Acrylic painter',
-              url: abs(`/${lang}`),
+              description: pick(settings.aboutTeaser, lang),
+              knowsAbout: lang === 'he' ? ['ציור אקריליק', 'ציור על קנבס', 'ציור בהזמנה אישית', 'פופ־ארט'] : ['Acrylic painting', 'Painting on canvas', 'Commissioned paintings', 'Pop art'],
+              url: abs(`/${lang}/about`),
               image: settings.storyMain ? abs(settings.storyMain.url) : undefined,
               sameAs: [settings.instagram, settings.facebook].filter(Boolean),
             },
@@ -56,7 +58,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           the buttons wait at the end. */}
       <HeroFilm poster="/hero/d/000.webp">
         <div className="oh-film__intro">
-          <h1 className="oh-film__name">{name}</h1>
+          <h1 className="oh-film__name">{name} <span className="oh-film__what">{h.what}</span></h1>
           <p className="oh-film__sub">{pick(settings.heroSubtitle, lang)}</p>
         </div>
         {/* Each line shows between --a and --b of the scroll (see FILM_END / ROOM_START in HeroFilm). */}
@@ -110,7 +112,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               <Carousel lang={lang} label={h.homesTitle} className="oh-carousel--homes">
                 {homes.map((x) => (
                   <figure key={x.id} className="oh-home">
-                    <Image src={x.image.url} alt={pick(x.caption, lang) || h.homesTitle} fill sizes="(max-width: 640px) 90vw, 560px" className="object-contain" />
+                    <Image src={x.image.url} alt={pick(x.caption, lang) || h.homePhoto} fill sizes="(max-width: 640px) 90vw, 560px" className="object-contain" />
                     {pick(x.caption, lang) && <figcaption>{pick(x.caption, lang)}</figcaption>}
                   </figure>
                 ))}
@@ -136,7 +138,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
                       )}
                       <p>{pick(r.text, lang)}</p>
                     </div>
-                    <span className="oh-msg__meta"><Stars n={r.rating} /></span>
+                    <span className="oh-msg__meta"><Stars n={r.rating} label={d.review.star(r.rating)} /></span>
                   </blockquote>
                 ))}
               </Carousel>
@@ -159,7 +161,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           {settings.commissionMedia && (
             <div className="oh-split__media">
               {settings.commissionMedia.type === 'video' ? (
-                <video src={settings.commissionMedia.url} autoPlay muted loop playsInline className="h-full w-full object-cover" />
+                <video src={settings.commissionMedia.url} controls muted loop playsInline className="h-full w-full object-cover" />
               ) : (
                 <Image src={settings.commissionMedia.url} alt="" fill sizes="(max-width: 1024px) 100vw, 40vw" className="object-cover" />
               )}

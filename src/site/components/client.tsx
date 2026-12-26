@@ -7,6 +7,7 @@ import { Children, useEffect, useRef, useState } from 'react';
 import type { Lang, Media } from '@/core/content/types';
 import { type ReviewResult, submitReview, subscribe } from '../actions';
 import { t } from '../dict';
+import { isCalm, useCalm } from './calm';
 import { arrived } from './museum/transition';
 
 /**
@@ -30,11 +31,11 @@ export function NavLinks({ lang, mobile }: { lang: Lang; mobile?: boolean }) {
   const d = t(lang).nav;
   const links: [string, string][] = [['gallery', d.gallery], ['commission', d.commission], ['about', d.about], ['faq', d.faq]];
   return (
-    <nav aria-label="Main" className={mobile ? "wrap flex gap-1 overflow-x-auto border-t border-line lg:hidden" : "hidden gap-1 lg:flex"}>
+    <nav aria-label={d.main} className={mobile ? "wrap flex gap-1 overflow-x-auto border-t border-line lg:hidden" : "hidden gap-1 lg:flex"}>
       {links.map(([slug, label]) => {
         const on = path.startsWith(`/${lang}/${slug}`) || (slug === 'gallery' && path.startsWith(`/${lang}/art/`));
         return (
-          <Link key={slug} href={`/${lang}/${slug}`} className={`inline-flex min-h-10 flex-none items-center whitespace-nowrap border-b-2 px-4 font-medium ${on ? 'border-gold' : 'border-transparent hover:border-gold'}`}>
+          <Link key={slug} href={`/${lang}/${slug}`} aria-current={on ? 'page' : undefined} className={`inline-flex min-h-10 flex-none items-center whitespace-nowrap border-b-2 px-4 font-medium ${on ? 'border-gold' : 'border-transparent hover:border-gold'}`}>
             {label}
           </Link>
         );
@@ -64,7 +65,7 @@ export function MobileMenu({ lang }: { lang: Lang }) {
         </svg>
       </button>
       {open && <div className="fixed inset-0 top-[var(--hdr)] z-[-1] bg-black/60" onClick={() => setOpen(false)} />}
-      <nav id="oh-menu" aria-label="Main" hidden={!open} className="absolute inset-x-0 top-full border-b border-line bg-wall">
+      <nav id="oh-menu" aria-label={d.main} hidden={!open} className="absolute inset-x-0 top-full border-b border-line bg-wall">
         <div className="wrap grid py-2">
           {links.map(([slug, label]) => {
             const on = path.startsWith(`/${lang}/${slug}`) || (slug === 'gallery' && path.startsWith(`/${lang}/art/`));
@@ -86,7 +87,7 @@ export interface HeroSlide { id: string; media: Media; focalX: number; focalY: n
 export function HeroRotator({ slides }: { slides: HeroSlide[] }) {
   const [i, setI] = useState(0);
   useEffect(() => {
-    if (slides.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (slides.length < 2 || isCalm()) return;
     const id = setInterval(() => setI((v) => (v + 1) % slides.length), 6500);
     return () => clearInterval(id);
   }, [slides.length]);
@@ -165,7 +166,8 @@ function useLens(url: string) {
 }
 
 /** The pictures and videos of one painting. The painting is always shown whole. */
-export function MediaGallery({ media, alt }: { media: Media[]; alt: string }) {
+export function MediaGallery({ media, alt, lang }: { media: Media[]; alt: string; lang: Lang }) {
+  const d = t(lang).art;
   const [i, setI] = useState(0);
   const cur = media[i] ?? media[0];
   const lens = useLens(cur?.url ?? '');
@@ -177,7 +179,7 @@ export function MediaGallery({ media, alt }: { media: Media[]; alt: string }) {
     <div>
       <div
         ref={lens.box}
-        className="relative aspect-[4/5] overflow-hidden bg-mat sm:aspect-[5/5]"
+        className="oh-media relative aspect-[4/5] overflow-hidden bg-mat sm:aspect-[5/5]"
         style={{ viewTransitionName: 'oh-art' }}
         onPointerMove={image ? lens.move : undefined}
         onPointerLeave={lens.hide}
@@ -188,15 +190,15 @@ export function MediaGallery({ media, alt }: { media: Media[]; alt: string }) {
             {lens.glass}
           </>
         ) : (
-          <video key={cur.url} src={cur.url} controls playsInline className="absolute inset-0 h-full w-full object-contain" />
+          <video key={cur.url} src={cur.url} aria-label={`${d.video}: ${alt}`} controls playsInline className="absolute inset-0 h-full w-full object-contain" />
         )}
       </div>
       {media.length > 1 && (
         <div className="mt-3 flex flex-wrap gap-2.5">
           {media.map((m, n) => (
-            <button key={m.url} type="button" aria-label={`${alt} ${n + 1}`} aria-pressed={n === i} onClick={() => setI(n)} className={`relative h-[92px] w-[92px] border-2 bg-mat ${n === i ? 'border-gold' : 'border-transparent'}`}>
+            <button key={m.url} type="button" aria-label={`${m.type === 'video' ? d.video : d.photo} ${n + 1}`} aria-pressed={n === i} onClick={() => setI(n)} className={`relative h-[92px] w-[92px] border-2 bg-mat ${n === i ? 'border-gold' : 'border-transparent'}`}>
               {m.type === 'video' ? (
-                <span className="absolute inset-0 grid place-items-center bg-black text-[26px] text-white">▶</span>
+                <span className="absolute inset-0 grid place-items-center bg-black text-[26px] text-white" aria-hidden="true">▶</span>
               ) : (
                 <Image src={m.url} alt="" fill sizes="92px" className="object-cover" />
               )}
@@ -217,14 +219,15 @@ export function Newsletter({ lang }: { lang: Lang }) {
     setState('busy');
     setState(await subscribe(email));
   }
-  if (state === 'ok') return <p className="font-bold text-white">{d.joined}</p>;
+  if (state === 'ok') return <p role="status" className="font-bold text-white">{d.joined}</p>;
   return (
     <form onSubmit={send} className="grid gap-2.5">
+      <label htmlFor="news-email" className="text-[15px]">{d.email}</label>
       <div className="flex flex-wrap gap-2.5">
-        <input id="news-email" type="email" dir="ltr" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={d.email} aria-label={d.email} className="min-h-[52px] min-w-0 flex-1 basis-[220px] border-[1.5px] border-white/30 bg-transparent px-4 text-white placeholder:text-white/50" />
+        <input id="news-email" type="email" autoComplete="email" aria-invalid={state === 'bad'} aria-describedby={state === 'bad' || state === 'failed' ? 'news-error' : undefined} dir="ltr" required value={email} onChange={(e) => setEmail(e.target.value)} className="min-h-[52px] min-w-0 flex-1 basis-[220px] border-[1.5px] border-white/50 bg-transparent px-4 text-white placeholder:text-white/50" />
         <button className="btn btn-white min-h-[52px]" disabled={state === 'busy'}>{d.join}</button>
       </div>
-      {(state === 'bad' || state === 'failed') && <p role="alert" className="text-[15px] text-sale">{state === 'bad' ? d.badEmail : d.joinFailed}</p>}
+      {(state === 'bad' || state === 'failed') && <p id="news-error" role="alert" className="text-[15px] text-sale">{state === 'bad' ? d.badEmail : d.joinFailed}</p>}
     </form>
   );
 }
@@ -239,11 +242,17 @@ export function ReviewForm({ lang }: { lang: Lang }) {
   const [website, setWebsite] = useState('');
   const [state, setState] = useState<'' | 'busy' | ReviewResult>('');
 
-  async function send(e: React.FormEvent) {
+  async function send(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!rating) return setState('rating');
-    setState('busy');
-    setState(await submitReview({ name, text, rating, website }));
+    const form = e.currentTarget;
+    let result: ReviewResult = 'rating';
+    if (rating) {
+      setState('busy');
+      result = await submitReview({ name, text, rating, website });
+    }
+    setState(result);
+    // Take the visitor to the field that needs fixing.
+    if (result === 'rating' || result === 'name' || result === 'text') form.querySelector<HTMLElement>(`[name="${result}"]`)?.focus();
   }
 
   if (state === 'ok') return <p role="status" className="oh-review__done">{d.done}</p>;
@@ -256,16 +265,22 @@ export function ReviewForm({ lang }: { lang: Lang }) {
         <legend>{d.stars}</legend>
         {[1, 2, 3, 4, 5].map((n) => (
           <label key={n} className={n <= shown ? 'is-on' : ''} onMouseEnter={() => setHover(n)}>
-            <input type="radio" name="rating" value={n} checked={rating === n} onChange={() => setRating(n)} aria-label={d.star(n)} />
+            <input type="radio" name="rating" value={n} checked={rating === n} onChange={() => setRating(n)} aria-describedby={state === 'rating' ? 'review-error' : undefined} aria-label={d.star(n)} />
             <span aria-hidden="true">★</span>
           </label>
         ))}
       </fieldset>
-      <input className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder={d.name} aria-label={d.name} maxLength={60} autoComplete="name" />
-      <textarea className="field" value={text} onChange={(e) => setText(e.target.value)} placeholder={d.body} aria-label={d.body} maxLength={800} rows={4} />
+      <label className="oh-review__label">
+        {d.name}
+        <input className="field" name="name" required aria-invalid={state === 'name'} aria-describedby={state === 'name' ? 'review-error' : undefined} value={name} onChange={(e) => setName(e.target.value)} maxLength={60} autoComplete="name" />
+      </label>
+      <label className="oh-review__label">
+        {d.body}
+        <textarea className="field" name="text" required aria-invalid={state === 'text'} aria-describedby={state === 'text' ? 'review-error' : undefined} value={text} onChange={(e) => setText(e.target.value)} maxLength={800} rows={4} />
+      </label>
       {/* Hidden from people; bots fill it in. */}
       <input className="oh-review__trap" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} aria-hidden="true" name="website" />
-      {error && <p role="alert" className="text-[15px] text-sale">{error}</p>}
+      {error && <p id="review-error" role="alert" className="text-[15px] text-sale">{error}</p>}
       <div>
         <button className="btn" disabled={state === 'busy'}>{state === 'busy' ? d.sending : d.send}</button>
       </div>
@@ -284,6 +299,8 @@ export function Carousel({ lang, label, className = '', every = 5000, children }
   const root = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const calm = useCalm();
   const atRef = useRef(0);
   atRef.current = at;
   const hold = useRef({ hover: false, focus: false, visible: false, touchUntil: 0, lastMove: 0 });
@@ -323,12 +340,14 @@ export function Carousel({ lang, label, className = '', every = 5000, children }
     // Scroll the track by the distance between the two centres: right-to-left safe, and the page never moves.
     const t = target.getBoundingClientRect();
     const r = el.getBoundingClientRect();
-    el.scrollBy({ left: t.left + t.width / 2 - (r.left + r.width / 2), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    // The larger-text choice zooms the page, and a scroll distance is counted before the zoom.
+    const zoom = (el as HTMLElement & { currentCSSZoom?: number }).currentCSSZoom || 1;
+    el.scrollBy({ left: (t.left + t.width / 2 - (r.left + r.width / 2)) / zoom, behavior: isCalm() ? 'auto' : 'smooth' });
   };
 
   // Moves on by itself, unless something says to wait.
   useEffect(() => {
-    if (slides.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (slides.length < 2 || calm || paused) return;
     hold.current.lastMove = Date.now();
     const box = root.current;
     const seen = new IntersectionObserver(([e]) => { hold.current.visible = e.isIntersecting; }, { threshold: 0.4 });
@@ -341,7 +360,7 @@ export function Carousel({ lang, label, className = '', every = 5000, children }
     }, 250);
     return () => { clearInterval(tick); seen.disconnect(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slides.length, every]);
+  }, [slides.length, every, calm, paused]);
 
   if (!slides.length) return null;
   return (
@@ -349,7 +368,7 @@ export function Carousel({ lang, label, className = '', every = 5000, children }
       ref={root}
       className={`oh-carousel ${className}`}
       role="region"
-      aria-roledescription="carousel"
+      aria-roledescription={he ? 'קרוסלה' : 'carousel'}
       aria-label={label}
       onMouseEnter={() => { hold.current.hover = true; }}
       onMouseLeave={() => { hold.current.hover = false; hold.current.lastMove = Date.now(); }}
@@ -358,18 +377,20 @@ export function Carousel({ lang, label, className = '', every = 5000, children }
       onTouchStart={() => { hold.current.touchUntil = Date.now() + 8000; }}
     >
       <div className="oh-carousel__stage">
-        <div className="oh-carousel__track" ref={track}>
+        <div className="oh-carousel__track" ref={track} role="group" aria-label={label} tabIndex={many ? 0 : undefined}>
           {slides.map((slide, i) => (
             <div
               key={i}
               className={`oh-carousel__slide ${i === at ? 'is-on' : ''}`}
               data-i={i}
-              aria-roledescription="slide"
+              role="group"
+              aria-roledescription={he ? 'שקופית' : 'slide'}
               aria-label={`${i + 1} / ${slides.length}`}
               aria-hidden={i === at ? undefined : true}
               onClick={i === at ? undefined : () => go(i)}
             >
-              {slide}
+              {/* The neighbours are only a hint that there is more: not read out, not reachable, still clickable. */}
+              <div className="oh-carousel__in" inert={i !== at}>{slide}</div>
             </div>
           ))}
         </div>
@@ -386,8 +407,14 @@ export function Carousel({ lang, label, className = '', every = 5000, children }
       </div>
       {many && (
         <div className="oh-carousel__dots">
+          {/* Anything that moves by itself needs a way to stop it. */}
+          {!calm && (
+            <button type="button" className="oh-carousel__pause" onClick={() => setPaused(!paused)} aria-label={paused ? (he ? 'להפעיל את המעבר האוטומטי' : 'Start moving automatically') : (he ? 'לעצור את המעבר האוטומטי' : 'Stop moving automatically')}>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">{paused ? <path d="M7 4v16l13-8z" /> : <path d="M6 4h4v16H6zM14 4h4v16h-4z" />}</svg>
+            </button>
+          )}
           {slides.map((_, i) => (
-            <button key={i} type="button" aria-label={`${i + 1} / ${slides.length}`} aria-current={i === at ? 'true' : undefined} className={i === at ? 'is-on' : ''} onClick={() => go(i)} />
+            <button key={i} type="button" aria-label={he ? `מעבר לתמונה ${i + 1} מתוך ${slides.length}` : `Go to slide ${i + 1} of ${slides.length}`} aria-current={i === at ? 'true' : undefined} className={i === at ? 'is-on' : ''} onClick={() => go(i)} />
           ))}
         </div>
       )}

@@ -4,7 +4,7 @@ import { isPreview, requireAdmin } from '@/core/auth/config';
 import { list } from '@/core/content/store';
 import { collections } from '@/site/collections';
 
-export const metadata = { title: 'מערכת הניהול' };
+export const metadata = { title: 'מערכת הניהול', robots: { index: false, follow: false } };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const admin = await requireAdmin();

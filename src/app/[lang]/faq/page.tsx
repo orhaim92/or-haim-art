@@ -37,7 +37,7 @@ export default async function FaqPage({ params }: { params: Promise<{ lang: stri
             <details key={f.id} open={i === 0} className="group border-b border-line">
               <summary className="serif flex min-h-[76px] cursor-pointer list-none items-center justify-between gap-4 text-[25px] [&::-webkit-details-marker]:hidden">
                 {pick(f.question, lang)}
-                <span className="flex-none font-sans text-[30px] text-gold transition-transform group-open:rotate-45">+</span>
+                <span aria-hidden="true" className="flex-none font-sans text-[30px] text-gold transition-transform group-open:rotate-45">+</span>
               </summary>
               <p className="max-w-[40em] whitespace-pre-line pb-6 text-mute">{pick(f.answer, lang)}</p>
             </details>

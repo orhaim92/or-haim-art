@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Assistant, Frank_Ruhl_Libre, Heebo } from 'next/font/google';
 import { headers } from 'next/headers';
+import { A11Y_BOOT } from '@/site/a11y';
 import { SITE_URL } from '@/site/seo';
 import './globals.css';
 
@@ -21,8 +22,12 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = (await headers()).get('x-lang') === 'en' ? 'en' : 'he';
   return (
-    <html lang={lang} dir={lang === 'he' ? 'rtl' : 'ltr'} className={`${frank.variable} ${assistant.variable} ${heebo.variable}`}>
-      <body>{children}</body>
+    // The accessibility choices add attributes to <html> before React starts, hence the suppression.
+    <html suppressHydrationWarning lang={lang} dir={lang === 'he' ? 'rtl' : 'ltr'} className={`${frank.variable} ${assistant.variable} ${heebo.variable}`}>
+      <body>
+        <script dangerouslySetInnerHTML={{ __html: A11Y_BOOT }} />
+        {children}
+      </body>
     </html>
   );
 }

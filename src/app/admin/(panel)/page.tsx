@@ -1,9 +1,12 @@
 import Link from 'next/link';
+import { requireAdmin } from '@/core/auth/config';
 import { list } from '@/core/content/store';
 import { collections } from '@/site/collections';
 
 /** The first screen: what needs attention today, then a door into every area. */
 export default async function Dashboard() {
+  // Checked here and not only in the layout: a page can be requested without its layout.
+  await requireAdmin();
   const all = await Promise.all(collections.filter((c) => !c.singleton).map(async (c) => ({ c, rows: await list<Record<string, unknown>>(c.key) })));
   const of = (key: string) => all.find((x) => x.c.key === key)?.rows ?? [];
   const newOrders = of('orders').filter((o) => (o.data.status ?? 'pending') === 'pending').length;
